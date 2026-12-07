@@ -181,7 +181,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
    <div class="row"><div class="n">1</div><div class="t">Agentic architecture and orchestration</div><div class="d">Multi-agent coordination, task decomposition, session state. I already build QA agents with a human in the loop at each step that matters.</div><div class="w"><b>27%</b><div class="bar2"><i style="--w:100%"></i></div></div></div>
    <div class="row"><div class="n">2</div><div class="t">Tool design and MCP integration</div><div class="d">Clear tool contracts, error handling, MCP servers. The difference between an agent that acts and one that guesses.</div><div class="w"><b>18%</b><div class="bar2"><i style="--w:67%"></i></div></div></div>
    <div class="row"><div class="n">3</div><div class="t">Claude Code configuration and workflows</div><div class="d">CLAUDE.md, custom skills, CI/CD.</div><div class="w"><b>20%</b><div class="bar2"><i style="--w:74%"></i></div></div></div>
-   <div class="row"><div class="n">4</div><div class="t">Prompt engineering and structured output</div><div class="d">Schemas, few-shot, validation loops. In Gauge the model writes the narrative and plain Python decides the score.</div><div class="w"><b>20%</b><div class="bar2"><i style="--w:74%"></i></div></div></div>
+   <div class="row"><div class="n">4</div><div class="t">Prompt engineering and structured output</div><div class="d">Schemas, few-shot, validation loops. Keep the decision in plain code and let the model write the explanation.</div><div class="w"><b>20%</b><div class="bar2"><i style="--w:74%"></i></div></div></div>
    <div class="row"><div class="n">5</div><div class="t">Context management and reliability</div><div class="d">Long sessions, escalation, failure handling. The same instincts I use to keep releases boring.</div><div class="w"><b>15%</b><div class="bar2"><i style="--w:55%"></i></div></div></div>
   </div>
   <p class="note">Exam domains and weights from Anthropic's Claude Certified Architect – Foundations exam guide. The exam is scheduled for January 2027; I have not yet earned the certification.</p>
@@ -208,12 +208,11 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
  <span class="kick rv">Proof</span><h2 class="rv">Numbers you can <em>check.</em></h2>
  <p class="sub rv">Read off repositories and live environments, not estimated. No user metrics, because my personal products don't have users yet.</p>
  <div class="grid rv">
-  <div class="stat"><b data-n="1600" data-plus="1">0</b><span>test functions in the Python suite</span></div>
+  <div class="stat"><b>1,600+</b><span>test functions in the Python suite</span></div>
  </div>
  <div class="cases">
   <div class="case rv"><span class="tag">Shipped at H2O.ai</span><h3>A test report that cites its sources</h3><p>A reusable GitHub Actions workflow reads JUnit results, asks an LLM to explain them, and renders a report with a verdict and a root cause for each failure. Every claim links back to the run, the file and the test. If the model is down, the report still ships with data only.</p><div class="chips"><span>Python</span><span>H2OGPTE</span><span>GitHub Actions</span></div></div>
   <div class="case rv"><span class="tag">Shipped at H2O.ai</span><h3>A QA lifecycle you can run in plain English</h3><p>Claude Code skills that deploy, test, verify, score and report across release candidates, with a human in the loop at every step that matters.</p><div class="chips"><span>Claude Code</span><span>Playwright</span><span>MCP-style tools</span></div></div>
-  <div class="case rv"><span class="tag">Live, deployed</span><h3>Gauge</h3><p>Tells a learner whether they understand a concept or only recognise the words. Plain Python computes the score from fixed thresholds. The model only writes the explanation. 8 live endpoints.</p><div class="chips"><span>FastAPI</span><span>Groq</span><span>Supabase</span></div></div>
  </div>
 </section>
 
