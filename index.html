@@ -208,7 +208,24 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
  .pcs{grid-template-columns:1fr}
  .frame.nxt{width:70vw}
 }
-.reel .why{font-size:clamp(20px,2.4vw,28px);line-height:1.35;font-weight:600;letter-spacing:-.01em;margin:10px 0 26px;max-width:760px;color:#1d1d1f}.reel .cblock{margin-top:28px;padding-top:26px;border-top:1px solid #ddd5c6}.reel .cblock h2{font-size:clamp(28px,3.6vw,44px);margin:0}.reel .cblock h2 em{font-family:"Instrument Serif",serif;font-weight:400}.reel .cblock p{margin:10px 0 18px;font-size:17px;color:#515154}.reel .cblock .cta{justify-content:flex-start;flex-wrap:wrap}.reel .cblock .btn.p{background:#1d1d1f;color:#fff;border-color:#1d1d1f}.reel .cblock .btn.s{background:transparent;color:#1d1d1f;border-color:#8e8e93}.reel .cblock .btn.s:hover{background:#1d1d1f;color:#fff}</style>
+.reel .why{font-size:clamp(20px,2.4vw,28px);line-height:1.35;font-weight:600;letter-spacing:-.01em;margin:10px 0 26px;max-width:760px;color:#1d1d1f}.reel .cblock{margin-top:28px;padding-top:26px;border-top:1px solid #ddd5c6}.reel .cblock h2{font-size:clamp(28px,3.6vw,44px);margin:0}.reel .cblock h2 em{font-family:"Instrument Serif",serif;font-weight:400}.reel .cblock p{margin:10px 0 18px;font-size:17px;color:#515154}.reel .cblock .cta{justify-content:flex-start;flex-wrap:wrap}.reel .cblock .btn.p{background:#1d1d1f;color:#fff;border-color:#1d1d1f}.reel .cblock .btn.s{background:transparent;color:#1d1d1f;border-color:#8e8e93}.reel .cblock .btn.s:hover{background:#1d1d1f;color:#fff}.reel .kick{font-family:Caveat,cursive;font-weight:700;font-size:22px;letter-spacing:0;text-transform:none;color:#a94e2b}
+.reel .say{font-family:Caveat,cursive;font-weight:600;font-size:clamp(22px,2.2vw,28px);line-height:1.15;margin:2px 0 0;color:#5a4a3a;max-width:640px}
+.reel .tales{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:10px 0 0}
+.reel .bev{font-family:Caveat,cursive;font-weight:700;font-size:clamp(34px,3.6vw,46px);line-height:1;color:#d97757;text-decoration:none;text-shadow:1px 1px 0 #f6d9cc,2px 2px 0 #a94e2b,3px 3px 0 #7d3a20,4px 8px 10px rgba(0,0,0,.35);transition:transform .2s}
+.reel .bev:hover{transform:translateY(-3px) rotate(-2deg)}
+.reel .tl{font-size:22px;color:#8a7b69}
+.reel .cblock{margin-top:22px;padding-top:22px;border-top:2px dashed #cdbfa8}
+.reel .cblock h2{font-size:clamp(46px,6.2vw,84px);line-height:.95;margin:0;color:#1d1d1f;font-weight:700}
+.reel .cblock p.sub{font-size:clamp(22px,2.2vw,28px);line-height:1.15;color:#5a4a3a;margin:12px 0 18px;max-width:640px;font-weight:600}
+.reel .cal{display:inline-block;font-size:clamp(28px,3vw,38px);color:#fff;background:#d97757;padding:6px 26px 8px;border-radius:999px;text-decoration:none;box-shadow:0 4px 0 #a94e2b;transform:rotate(-1.5deg);transition:transform .2s}
+.reel .cal:hover{transform:rotate(0) translateY(-2px)}
+.reel .ics{display:flex;gap:26px;flex-wrap:wrap;margin-top:22px}
+.reel .ics a{display:flex;align-items:center;gap:8px;color:#1d1d1f;text-decoration:none}
+.reel .ics i{display:block;width:34px;height:34px}.reel .ics svg{width:100%;height:100%}
+.reel .ics b{font-size:26px;font-weight:700}
+.reel .ics a:hover{color:#d97757}
+.reel a:focus-visible{outline:3px solid #1d1d1f;outline-offset:4px;border-radius:8px}
+.reel .bev{font-size:clamp(40px,4.4vw,56px);letter-spacing:.5px}.reel .tl{border:0!important;padding:0!important}.reel .cal{white-space:nowrap}@media(max-width:700px){.reel .tl{display:none}.reel .cal{font-size:25px;padding:6px 20px 8px}.reel .tales{gap:18px}}</style>
 </head>
 <body>
 <header class="top"><div class="bar">
@@ -244,7 +261,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
  </div>
  <p class="cred rv"><b>Credential:</b> Claude Certified Architect, Foundations. Exam January 2027, not yet earned.</p>
  <div class="cs">
-  <div class="case rv"><span class="tag">Built with a team of four</span><h3>How do you know an AI interviewer works?</h3>
+  <div class="case rv" id="yaadein"><span class="tag">Built with a team of four</span><h3>How do you know an AI interviewer works?</h3>
    <dl><dt>The problem</dt><dd>Yaadein helps you ask someone you love better questions, each one written from their last answer. Early testers stopped after one or two of its four questions, and "it feels good" is not a measurement.</dd>
    <dt>What I did</dt><dd>Built how we measure it: 11 KPIs, 50 golden examples scored on 7 checks, with two evaluators scoring blind. Built the testing app behind 61 two-person conversations with 39 people. Ran 12 redesign rounds, cutting the steps to start from 6 to 3 and adding voice answers and an English or Hindi choice. Said no, twice, to new features nobody had asked for in testing. Directed the demo video.</dd>
    <dt>The result</dt><dd>30 of 41 sessions (73%) reached all four questions. In 21 of 27 conversations with full surveys, people said they shared something new, and two blind evaluators who listened to every recording called it the same way in all 27.</dd></dl>
@@ -264,7 +281,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
    <dt>What I did</dt><dd>Sorted every step into those three kinds: hard pass or fail checks, evaluation sets for the model's judgment, and human-owned steps. Then built a release gate of about 1,600 tests across every app, data connector and bank sign-in method.</dd>
    <dt>The result</dt><dd>No release reaches a customer without passing the gate.</dd></dl>
    <p class="ev">Internal tooling, so no public link.</p></div>
-  <div class="case rv"><span class="tag">Personal project</span><h3>Becoming: an app about who you're becoming</h3>
+  <div class="case rv" id="becoming"><span class="tag">Personal project</span><h3>Becoming: an app about who you're becoming</h3>
    <dl><dt>The problem</dt><dd>Calendars, habit trackers and to-do apps track time and tasks. None of them ask whether your days are making you who you meant to be.</dd>
    <dt>What I did</dt><dd>Built a life planner organised by purpose, not time: a year-as-history view that zooms to month, week and day, a goal ladder from vision down to daily levers, a plan-versus-actual day, a weekly review, and a log of evidence for and against the person you're building. Carter, a coach agent, works through tools over your goals and logs, with Telegram and in-app chat, and Google Calendar syncs both ways. Every user's data is locked to them in the database.</dd>
    <dt>The result</dt><dd>It works and I use it myself. It has no other users yet, so I am not claiming usage. Goal lifecycle, habits and AI weekly review are planned, not built.</dd></dl>
@@ -325,12 +342,11 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
  <div class="track">
   <div class="frame cur">
    <span class="kick">Why a film strip?</span>
-   <p class="why">I love filmmaking, and I wanted to bring that personality into my technical showcase. These are the products that tell the stories.</p>
-   <div class="pcs">
-    <div class="pc"><h3>Yaadein</h3><p>Helps you ask someone you love better questions, each one written from their last answer. In testing, 73% of sessions got all the way to the fourth question.</p><div class="lk"><a href="https://story.yaadeinmemories.com" target="_blank" rel="noopener">Read the story</a></div></div>
-    <div class="pc"><h3>Becoming</h3><p>A life planner built around who you're becoming, not just what's on your calendar, with a coach agent that works from your own goals.</p><div class="lk"><a href="https://becoming-virid.vercel.app" target="_blank" rel="noopener">Open the app</a><a class="o" href="https://github.com/itsmunishbhardwaj/becoming" target="_blank" rel="noopener">See the code</a></div></div>
-   </div>
-   <div class="cblock"><h2>Tell me what <em>you're building.</em></h2><p>Thirty minutes. I'll walk through how I'd make your agent safe to put in front of a customer.</p><div class="cta"><a class="btn p" href="https://calendly.com/iammunishbhardwaj/30min">Book 30 minutes</a><a class="btn s" href="mailto:itsbhardwaj@icloud.com">Email me</a><a class="btn s" href="https://www.linkedin.com/in/itsmunishbhardwaj">LinkedIn</a><a class="btn s" href="https://github.com/itsmunishbhardwaj">GitHub</a><a class="btn s" href="assets/munish-bhardwaj-resume.pdf" download>Resume (PDF)</a><a class="btn s" href="#top">Back to top &uarr;</a></div></div>
+   <p class="say">&ldquo;I love filmmaking, and I wanted to bring that personality into my technical showcase.&rdquo;</p>
+   <p class="tales"><a class="bev" href="#yaadein">Yaadein</a><a class="bev" href="#becoming">Becoming</a><span class="hand tl">&larr; the stories behind the strip</span></p>
+   <div class="cblock"><h2 class="hand">Tell me what you're building.</h2><p class="hand sub">Thirty minutes. I'll walk through how I'd make your agent safe to put in front of a customer.</p>
+    <a class="cal hand" href="https://calendly.com/iammunishbhardwaj/30min">Book 30 minutes with me <span aria-hidden="true">&rarr;</span></a>
+    <div class="ics"><a href="https://www.linkedin.com/in/itsmunishbhardwaj" aria-label="LinkedIn profile"><i><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.75 9.75h3.8v1.6h.06c.53-1 1.82-2.05 3.75-2.05 4 0 4.74 2.63 4.74 6.05V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.32-1.96 2.69V21h-4z"/></svg></i><b class="hand">LinkedIn</b></a><a href="https://github.com/itsmunishbhardwaj" aria-label="GitHub profile"><i><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></i><b class="hand">GitHub</b></a><a href="assets/munish-bhardwaj-resume.pdf" download aria-label="Download resume (PDF)"><i><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M6 2.5h8l5 5V21a.5.5 0 0 1-.5.5h-12A.5.5 0 0 1 6 21z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M14 2.5V8h5"/><text x="12.5" y="17.5" text-anchor="middle" font-size="6.2" font-weight="800" font-family="Inter,Arial,sans-serif" fill="currentColor">PDF</text></svg></i><b class="hand">Resume</b></a><a href="mailto:itsbhardwaj@icloud.com" aria-label="Email Munish"><i><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3.5 7 8.5 6.5L20.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></i><b class="hand">Email</b></a></div></div>
   </div>
   <div class="frame nxt" aria-hidden="true"><span class="fn">12A</span></div>
  </div>
