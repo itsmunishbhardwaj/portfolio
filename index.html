@@ -179,6 +179,35 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
  .vt.m{background:#fff;border-color:var(--cl);margin:-12px 14px;position:relative;top:auto;left:auto;width:auto;z-index:2;text-align:left}
  .vt.l{order:1}.vt.m{order:2}.vt.r{order:3}
 }
+
+/* ending reel */
+.reel{position:relative;margin-top:90px;padding-top:0!important;background:linear-gradient(180deg,#1b1611,#120f0b);border-radius:44px 44px 0 0;overflow:hidden;color:#f1ebe0;box-shadow:0 -30px 60px -40px rgba(23,20,15,.6)}
+.reel::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 60% at 20% 0%,rgba(217,119,87,.10),transparent 60%);pointer-events:none}
+.holes{height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='36'%3E%3Crect x='9' y='7' width='28' height='22' rx='6' fill='%23e6e3dc'/%3E%3C/svg%3E") repeat-x;background-position:12px 0;opacity:.92}
+.reel .edge{display:flex;gap:34px;white-space:nowrap;overflow:hidden;font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#d9893f;padding:12px 0 12px 12px;opacity:.9}
+.track{display:flex;gap:26px;padding:22px 0 26px max(24px,calc((100vw - 1080px)/2));overflow:hidden}
+.frame{flex:none;border-radius:16px}
+.frame.cur{width:min(1000px,88vw);background:#f1ebe0;color:#1d1d1f;padding:48px 52px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.frame.nxt{width:60vw;min-height:380px;background:linear-gradient(135deg,#c9663f,#a94e2b);position:relative;opacity:.9}
+.frame.nxt .fn{position:absolute;left:22px;top:18px;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:rgba(255,255,255,.7)}
+.frame .kick{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9562f;font-weight:600;margin-bottom:14px}
+.frame h2{font-size:clamp(26px,3.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 30px;max-width:760px}
+.frame h2 em{font-family:'Instrument Serif',Georgia,serif;font-weight:400}
+.pcs{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.pc{background:#fff;border:1px solid #ddd5c6;border-radius:18px;padding:24px}
+.pc h3{margin:0 0 8px;font-size:22px;letter-spacing:-.01em}
+.pc p{margin:0 0 16px;font-size:15.5px;color:#3d382f}
+.pc .lk{display:flex;gap:10px;flex-wrap:wrap}
+.pc .lk a{font-size:14px;font-weight:600;color:#fff;background:#1d1d1f;text-decoration:none;padding:8px 14px;border-radius:999px}
+.pc .lk a.o{background:transparent;color:#1d1d1f;border:1px solid #1d1d1f}
+.reelfoot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px max(24px,calc((100vw - 1080px)/2)) 8px;font-size:13.5px;color:#a89f90}
+@media(max-width:960px){
+ .reel{border-radius:30px 30px 0 0;margin-top:60px}
+ .track{padding-left:5vw;gap:3vw}
+ .frame.cur{width:84vw;padding:30px 24px}
+ .pcs{grid-template-columns:1fr}
+ .frame.nxt{width:70vw}
+}
 </style>
 </head>
 <body>
@@ -293,8 +322,25 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
  <div><h2>Tell me what <em class="serif">you're building.</em></h2><p>Thirty minutes. I'll walk through how I'd make your agent safe to put in front of a customer.</p></div>
  <div class="stack"><div class="cta"><a class="btn p" href="https://calendly.com/iammunishbhardwaj/30min">Book 30 minutes</a><a class="btn s" href="mailto:itsbhardwaj@icloud.com">Email me</a></div><div class="cta"><a class="btn s" href="https://www.linkedin.com/in/itsmunishbhardwaj">LinkedIn</a><a class="btn s" href="https://github.com/itsmunishbhardwaj">GitHub</a><a class="btn s" href="assets/munish-bhardwaj-resume.pdf" download>Resume (PDF)</a></div></div>
 </div>
-<footer><span>© 2026 Munish Bhardwaj</span><span>Remote, India · overlaps US Pacific hours</span></footer>
 </div>
+<section class="reel" id="reel" aria-label="Where my stories live">
+ <div class="holes"></div>
+ <div class="edge"><span>MUNISH 400</span><span>&#9656; 11</span><span>SAFETY FILM</span><span>11A &#9656;</span><span>MUNISH 400</span><span>&#9656; 12</span><span>SAFETY FILM</span><span>12A &#9656;</span><span>MUNISH 400</span></div>
+ <div class="track">
+  <div class="frame cur">
+   <span class="kick">Why a film strip?</span>
+   <h2>An engineer's site with a film strip on it. <em>Because film is where I keep the things I care about.</em> These are the products that tell the stories.</h2>
+   <div class="pcs">
+    <div class="pc"><h3>Yaadein</h3><p>Helps you ask someone you love better questions, each one written from their last answer. In testing, 73% of sessions got all the way to the fourth question.</p><div class="lk"><a href="https://story.yaadeinmemories.com" target="_blank" rel="noopener">Read the story</a></div></div>
+    <div class="pc"><h3>Becoming</h3><p>A life planner built around who you're becoming, not just what's on your calendar, with a coach agent that works from your own goals.</p><div class="lk"><a href="https://becoming-virid.vercel.app" target="_blank" rel="noopener">Open the app</a><a class="o" href="https://github.com/itsmunishbhardwaj/becoming" target="_blank" rel="noopener">See the code</a></div></div>
+   </div>
+  </div>
+  <div class="frame nxt" aria-hidden="true"><span class="fn">12A</span></div>
+ </div>
+ <div class="edge"><span>&#9656; 11</span><span>SAFETY FILM</span><span>11A &#9656;</span><span>MUNISH 400</span><span>&#9656; 12</span><span>SAFETY FILM</span><span>12A &#9656;</span><span>MUNISH 400</span><span>&#9656; 13</span></div>
+ <div class="holes"></div>
+ <footer class="reelfoot"><span>&copy; 2026 Munish Bhardwaj</span><span>Remote, India &middot; overlaps US Pacific hours</span></footer>
+</section>
 </main>
 
 <script src="vendor/three.min.js"></script>
