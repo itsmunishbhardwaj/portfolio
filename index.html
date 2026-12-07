@@ -139,52 +139,117 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
  section{padding-top:84px}
 }
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* case studies */
+.dom{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:0 0 34px}
+.dom div{background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:15px;color:#3d382f}
+.dom b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--cl2);margin-bottom:6px}
+.cred{font-size:14px;color:var(--mut);margin:-18px 0 30px}
+.cred b{color:var(--ink)}
+.cs{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.cs .case{display:flex;flex-direction:column}
+.cs .case:hover{transform:none;box-shadow:none}
+.cs .case h3{font-size:22px}
+.cs dl{margin:16px 0 0}
+.cs dt{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#86868b;font-weight:600;margin-top:14px}
+.cs dd{margin:4px 0 0;color:#3d382f;font-size:15px;line-height:1.5}
+.cs .ev{margin-top:auto;padding-top:16px;font-size:13.5px;color:var(--mut)}
+.cs .ev a{color:var(--cl2)}
+.cs .case.wide{grid-column:1/-1}
+/* venn */
+.venn{position:relative;height:520px;margin:30px auto 0;max-width:980px}
+.vc{position:absolute;top:0;width:600px;height:520px;border-radius:50%}
+.vc.l{left:0;background:rgba(217,119,87,.20);border:1.5px solid rgba(185,86,47,.45)}
+.vc.r{right:0;background:rgba(29,29,31,.09);border:1.5px solid rgba(29,29,31,.35)}
+.vt{position:absolute;top:70px;width:250px;font-size:14.5px;color:#3d382f}
+.vt h3{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.vt .k{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#86868b;font-weight:600;display:block;margin-bottom:10px}
+.vt ul{margin:0;padding:0;list-style:none}.vt li{margin:0 0 10px;line-height:1.4}
+.vt li i{font-style:normal;color:var(--cl2);font-size:12.5px;display:block}
+.vt.l{left:44px}.vt.r{right:44px}
+.vt.m{left:50%;transform:translateX(-50%);width:200px;top:92px;text-align:center}
+.vt.m li{font-size:13.5px}
+@media(max-width:960px){
+ .dom,.cs{grid-template-columns:1fr}
+ .venn{height:auto;display:flex;flex-direction:column;gap:0}
+ .vc{display:none}
+ .vt{position:static;top:auto;width:auto;transform:none!important;padding:22px;border-radius:26px;border:1.5px solid}
+ .vt.l{background:rgba(217,119,87,.14);border-color:rgba(185,86,47,.4)}
+ .vt.r{background:rgba(29,29,31,.06);border-color:rgba(29,29,31,.3)}
+ .vt.m{background:#fff;border-color:var(--cl);margin:-12px 14px;position:relative;top:auto;left:auto;width:auto;z-index:2;text-align:left}
+ .vt.l{order:1}.vt.m{order:2}.vt.r{order:3}
+}
 </style>
 </head>
 <body>
 <header class="top"><div class="bar">
   <a class="logo" href="#top"><i></i>Munish Bhardwaj</a>
-  <nav class="pill" id="pill"><a href="#top" class="on">Home</a><a href="#cert">Certification</a><a href="#work">Work</a><a href="#proof">Proof</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <nav class="pill" id="pill"><a href="#top" class="on">Home</a><a href="#cases">Case studies</a><a href="#work">Work</a><a href="#overlap">Film</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
   <div class="rt"><button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Turn sound and haptics on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="w1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M18.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="m16 9 5 6M21 9l-5 6"/></svg><span id="sndl">Sound off</span></button><div class="open">Open to work</div></div>
 </div></header>
 
 <main id="top">
 <div class="wrap hero">
   <div>
-    <a class="eyebrow" href="#cert">
+    <a class="eyebrow" href="#cases">
       <svg viewBox="-50 -50 100 100" aria-hidden="true"><g fill="#d97757"><g id="sp0"><rect x="-4" y="-46" width="8" height="40" rx="4"/></g></g><g fill="#d97757"><rect x="-4" y="-46" width="8" height="40" rx="4" transform="rotate(45)"/><rect x="-4" y="-46" width="8" height="40" rx="4" transform="rotate(90)"/><rect x="-4" y="-46" width="8" height="40" rx="4" transform="rotate(135)"/><rect x="-4" y="-46" width="8" height="40" rx="4" transform="rotate(180)"/><rect x="-4" y="-46" width="8" height="40" rx="4" transform="rotate(225)"/><rect x="-4" y="-46" width="8" height="40" rx="4" transform="rotate(270)"/><rect x="-4" y="-46" width="8" height="40" rx="4" transform="rotate(315)"/></g></svg>
       <span><b>Claude Certified Architect</b> · January 2027</span>
     </a>
     <h1>I put AI to work where <em>mistakes are expensive.</em></h1>
     <p class="lede"><strong>Forward-deployed AI engineer.</strong> Nearly seven years shipping, testing and running ML platforms for banks like TD Bank and CBA at H2O.ai. Now building agents with the same discipline: tested before they ship, reversible when they're wrong.</p>
-    <div class="cta"><a class="btn p" href="#contact">Book a call</a><a class="btn s" href="#proof">See the proof</a><a class="btn s" href="assets/munish-bhardwaj-resume.pdf" download>Resume</a></div>
+    <div class="cta"><a class="btn p" href="#contact">Book a call</a><a class="btn s" href="#cases">See the case studies</a><a class="btn s" href="assets/munish-bhardwaj-resume.pdf" download>Resume</a></div>
     <div class="facts"><div><b>~7 yrs</b>H2O.ai, since Feb 2020</div><div><b>3 clouds</b>AWS · Azure · GCP</div></div>
   </div>
   <div class="stage"><canvas id="gl" style="" aria-label="3D film roll, drag to turn"></canvas><div class="drag hand">drag to turn</div></div>
 </div>
 
 <div class="wrap">
-<section id="cert" style="padding-top:60px">
- <div class="cert rv">
-  <div class="head">
-   <svg class="mark" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="#d97757"><rect x="-4.5" y="-47" width="9" height="42" rx="4.5"/><rect x="-4.5" y="-47" width="9" height="42" rx="4.5" transform="rotate(45)"/><rect x="-4.5" y="-47" width="9" height="42" rx="4.5" transform="rotate(90)"/><rect x="-4.5" y="-47" width="9" height="42" rx="4.5" transform="rotate(135)"/><rect x="-4.5" y="-47" width="9" height="42" rx="4.5" transform="rotate(180)"/><rect x="-4.5" y="-47" width="9" height="42" rx="4.5" transform="rotate(225)"/><rect x="-4.5" y="-47" width="9" height="42" rx="4.5" transform="rotate(270)"/><rect x="-4.5" y="-47" width="9" height="42" rx="4.5" transform="rotate(315)"/></g></svg>
-   <div><span class="kick">My sharpest tool</span><h2>Claude Certified Architect <em class="serif">Foundations</em></h2><span class="when">Exam: January 2027</span></div>
-  </div>
-  <p class="big">Anthropic's certification for people who build production systems on Claude. It tests whether you make the right tradeoffs across Claude Code, the Claude Agent SDK, the Claude API and the Model Context Protocol, the stack real agents run on.</p>
-  <div class="three">
-   <div class="c"><span class="tag">What it covers</span><h3>The full agent stack</h3><p>Orchestrating multiple agents, designing tools and MCP servers, configuring Claude Code for a team, getting structured output you can trust, and keeping long sessions reliable.</p></div>
-   <div class="c"><span class="tag">What it adds to my toolkit</span><h3>Claude, used by the book</h3><p>I already ship Claude Code skills and LLM tooling at work. The certification turns that hands-on habit into tested, current practice: how to design, constrain and recover agents properly.</p></div>
-   <div class="c"><span class="tag">What it proves to you</span><h3>A neutral signal</h3><p>Banking-grade reliability experience, plus an independent check that I can architect on Claude. For a team deploying agents at a customer, that is the pairing that cuts risk.</p></div>
-  </div>
-  <div class="weap" id="weap">
-   <h3>The five domains, and where they land in my work</h3>
-   <div class="row"><div class="n">1</div><div class="t">Agentic architecture and orchestration</div><div class="d">Multi-agent coordination, task decomposition, session state. I already build QA agents with a human in the loop at each step that matters.</div><div class="w"><b>27%</b><div class="bar2"><i style="--w:100%"></i></div></div></div>
-   <div class="row"><div class="n">2</div><div class="t">Tool design and MCP integration</div><div class="d">Clear tool contracts, error handling, MCP servers. The difference between an agent that acts and one that guesses.</div><div class="w"><b>18%</b><div class="bar2"><i style="--w:67%"></i></div></div></div>
-   <div class="row"><div class="n">3</div><div class="t">Claude Code configuration and workflows</div><div class="d">CLAUDE.md, custom skills, CI/CD.</div><div class="w"><b>20%</b><div class="bar2"><i style="--w:74%"></i></div></div></div>
-   <div class="row"><div class="n">4</div><div class="t">Prompt engineering and structured output</div><div class="d">Schemas, few-shot, validation loops. Keep the decision in plain code and let the model write the explanation.</div><div class="w"><b>20%</b><div class="bar2"><i style="--w:74%"></i></div></div></div>
-   <div class="row"><div class="n">5</div><div class="t">Context management and reliability</div><div class="d">Long sessions, escalation, failure handling. The same instincts I use to keep releases boring.</div><div class="w"><b>15%</b><div class="bar2"><i style="--w:55%"></i></div></div></div>
-  </div>
-  <p class="note">Exam domains and weights from Anthropic's Claude Certified Architect – Foundations exam guide. The exam is scheduled for January 2027; I have not yet earned the certification.</p>
+<section id="cases" style="padding-top:60px">
+ <span class="kick rv">Case studies</span><h2 class="rv">Problems I've solved. <em>And how I know.</em></h2>
+ <p class="sub rv">Real work, told plainly. I only use numbers I can back up, and customer detail stays general.</p>
+ <div class="dom rv">
+  <div><b>Agents that act</b>Becoming's coach agent works through tools over a person's goals and logs, and everything it does goes through a per-user API.</div>
+  <div><b>Testing AI work</b>Some steps always give the same answer and some don't. I test each kind differently, and I measure the ones that need judgment.</div>
+  <div><b>Claude Code and skills</b>Fixes that lived in one person's head became runbooks, a debugging guide and a Claude skill the whole team uses.</div>
+  <div><b>Reliability for banks</b>Problems get reproduced in a copy of the customer's world, and no release ships without passing the gate.</div>
+ </div>
+ <p class="cred rv"><b>Credential:</b> Claude Certified Architect, Foundations. Exam January 2027, not yet earned.</p>
+ <div class="cs">
+  <div class="case rv"><span class="tag">Built with a team of four</span><h3>How do you know an AI interviewer works?</h3>
+   <dl><dt>The problem</dt><dd>Yaadein helps you ask someone you love better questions, each one written from their last answer. Early testers stopped after one or two of its four questions, and "it feels good" is not a measurement.</dd>
+   <dt>What I did</dt><dd>Built how we measure it: 11 KPIs, 50 golden examples scored on 7 checks, with two evaluators scoring blind. Built the testing app behind 61 two-person conversations with 39 people. Ran 12 redesign rounds, cutting the steps to start from 6 to 3 and adding voice answers and an English or Hindi choice. Said no, twice, to new features nobody had asked for in testing. Directed the demo video.</dd>
+   <dt>The result</dt><dd>30 of 41 sessions (73%) reached all four questions. In 21 of 27 conversations with full surveys, people said they shared something new, and two blind evaluators who listened to every recording called it the same way in all 27.</dd></dl>
+   <p class="ev">Public: <a href="https://story.yaadeinmemories.com" target="_blank" rel="noopener">the full case study</a>. Team of four, 100xEngineers capstone, October 2026.</p></div>
+  <div class="case rv"><span class="tag">TD Bank</span><h3>The connector that was the last hurdle to a contract</h3>
+   <dl><dt>The problem</dt><dd>One Delta Lake data connector had to work on the bank's own data before they would sign. Loads kept failing on nested columns.</dd>
+   <dt>What I did</dt><dd>This was a two-person effort and I was part of the team, on development and testing of the connector. I ran a 10 GB load live with the bank's engineers. When nested columns failed, we built a workaround through the Databricks SQL warehouse instead of asking the bank to reshape its data. It later became a product fix.</dd>
+   <dt>The result</dt><dd>It cleared the last hurdle before the contract, and TD Bank is now a production customer.</dd></dl>
+   <p class="ev">Customer work, so no screenshots or deal details.</p></div>
+  <div class="case rv"><span class="tag">Banking clients</span><h3>Rebuild the customer's world before you fix anything</h3>
+   <dl><dt>The problem</dt><dd>Banks reported issues we could not reproduce in our own lab, because their sign-in, data and locked-down networks look nothing like ours.</dd>
+   <dt>What I did</dt><dd>Built a copy of one bank's deployment, including its identity setup, and kept it running for 15 months. I reproduced each issue there and tested the fix there first. I used the same approach for other banks.</dd>
+   <dt>The result</dt><dd>Problems were reproduced and fixed on our side before the customer saw a change.</dd></dl>
+   <p class="ev">Customer work, so no screenshots.</p></div>
+  <div class="case rv"><span class="tag">H2O.ai</span><h3>Map before you automate</h3>
+   <dl><dt>The problem</dt><dd>AI products are hard to test. Some steps always give the same answer, some depend on model judgment, and some need a person.</dd>
+   <dt>What I did</dt><dd>Sorted every step into those three kinds: hard pass or fail checks, evaluation sets for the model's judgment, and human-owned steps. Then built a release gate of about 1,600 tests across every app, data connector and bank sign-in method.</dd>
+   <dt>The result</dt><dd>No release reaches a customer without passing the gate.</dd></dl>
+   <p class="ev">Internal tooling, so no public link.</p></div>
+  <div class="case rv"><span class="tag">Personal project</span><h3>Becoming: an app about who you're becoming</h3>
+   <dl><dt>The problem</dt><dd>Calendars, habit trackers and to-do apps track time and tasks. None of them ask whether your days are making you who you meant to be.</dd>
+   <dt>What I did</dt><dd>Built a life planner organised by purpose, not time: a year-as-history view that zooms to month, week and day, a goal ladder from vision down to daily levers, a plan-versus-actual day, a weekly review, and a log of evidence for and against the person you're building. Carter, a coach agent, works through tools over your goals and logs, with Telegram and in-app chat, and Google Calendar syncs both ways. Every user's data is locked to them in the database.</dd>
+   <dt>The result</dt><dd>It works and I use it myself. It has no other users yet, so I am not claiming usage. Goal lifecycle, habits and AI weekly review are planned, not built.</dd></dl>
+   <p class="ev">Public: <a href="https://becoming-virid.vercel.app" target="_blank" rel="noopener">the live app</a> and <a href="https://github.com/itsmunishbhardwaj/becoming" target="_blank" rel="noopener">the code</a>.</p></div>
+  <div class="case rv"><span class="tag">Government-grade environments</span><h3>Software that has to work with the internet turned off</h3>
+   <dl><dt>The problem</dt><dd>FedRAMP High environments are sealed. Software that quietly assumes internet access fails there, and no release may go to a government customer without quality sign-off.</dd>
+   <dt>What I did</dt><dd>Acted as quality gatekeeper for the FedRAMP environments, checking the fixes for known security vulnerabilities. Traced an app that hung on its loading screen to a blocked connection. Sealed off a test environment for days and wrote down every blocked download. Took a Snowflake connector through security review.</dd>
+   <dt>The result</dt><dd>H2O.ai announced FedRAMP High in May 2026. The Snowflake connector passed security review the first time, in 2 to 3 months instead of about 5.</dd></dl>
+   <p class="ev">Customer and security detail stays private.</p></div>
+  <div class="case rv wide"><span class="tag">Production support</span><h3>Make the same fix take minutes, not hours</h3>
+   <dl><dt>The problem</dt><dd>The same production problems kept coming back, and the fix lived in one person's head.</dd>
+   <dt>What I did</dt><dd>Recovered a full outage of 33 services and resolved 24 production incidents. Wrote runbooks and a debugging guide of over 800 lines, and turned our secure sign-in setup into a Claude skill the team now uses as its reference.</dd>
+   <dt>The result</dt><dd>Repeat fixes went from hours to minutes.</dd></dl>
+   <p class="ev">Internal documents, so no public link.</p></div>
  </div>
 </section>
 
@@ -204,15 +269,25 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
  </div>
 </section>
 
-<section id="proof">
- <span class="kick rv">Proof</span><h2 class="rv">Numbers you can <em>check.</em></h2>
- <p class="sub rv">Read off repositories and live environments, not estimated. No user metrics, because my personal products don't have users yet.</p>
- <div class="grid rv">
-  <div class="stat"><b>1,600+</b><span>test functions in the Python suite</span></div>
- </div>
- <div class="cases">
-  <div class="case rv"><span class="tag">Shipped at H2O.ai</span><h3>A test report that cites its sources</h3><p>A reusable GitHub Actions workflow reads JUnit results, asks an LLM to explain them, and renders a report with a verdict and a root cause for each failure. Every claim links back to the run, the file and the test. If the model is down, the report still ships with data only.</p><div class="chips"><span>Python</span><span>H2OGPTE</span><span>GitHub Actions</span></div></div>
-  <div class="case rv"><span class="tag">Shipped at H2O.ai</span><h3>A QA lifecycle you can run in plain English</h3><p>Claude Code skills that deploy, test, verify, score and report across release candidates, with a human in the loop at every step that matters.</p><div class="chips"><span>Claude Code</span><span>Playwright</span><span>MCP-style tools</span></div></div>
+<section id="overlap">
+ <span class="kick rv">Film and engineering</span><h2 class="rv">Two sides. <em>One overlap.</em></h2>
+ <p class="sub rv">I make documentaries and I test AI systems for banks. They meet in two places: asking a good question, and checking whether the answer is true.</p>
+ <div class="venn rv">
+  <div class="vc l"></div><div class="vc r"></div>
+  <div class="vt l"><span class="k">Documentary and film</span><ul>
+   <li>A family documentary<i>in progress</i></li>
+   <li>Hampta Pass trek documentary<i>voiceover journals, on hold</i></li>
+   <li>DARSHAN, a satirical short<i>in development</i></li>
+   <li>Mahabharat, an AI-made trailer<i>paused</i></li></ul></div>
+  <div class="vt m"><span class="k">Where they meet</span><ul>
+   <li><b>Yaadein.</b> The craft of asking, plus a way to measure it. I directed its demo video.</li>
+   <li><b>Becoming.</b> A product about a person's story, built with a coach agent.</li>
+   <li><b>Map first.</b> A storyboard before the shoot, a test map before automating.</li></ul></div>
+  <div class="vt r"><span class="k">Engineering and QA</span><ul>
+   <li>Bank environment copies</li>
+   <li>A 1,600-test release gate</li>
+   <li>Quality sign-off for FedRAMP releases</li>
+   <li>Agents that ask before they act</li></ul></div>
  </div>
 </section>
 
