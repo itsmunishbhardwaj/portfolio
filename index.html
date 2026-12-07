@@ -158,7 +158,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
     <h1>I put AI to work where <em>mistakes are expensive.</em></h1>
     <p class="lede"><strong>Forward-deployed AI engineer.</strong> Nearly seven years shipping, testing and running ML platforms for banks like TD Bank and CBA at H2O.ai. Now building agents with the same discipline: tested before they ship, reversible when they're wrong.</p>
     <div class="cta"><a class="btn p" href="#contact">Book a call</a><a class="btn s" href="#proof">See the proof</a><a class="btn s" href="assets/munish-bhardwaj-resume.pdf" download>Resume</a></div>
-    <div class="facts"><div><b>~7 yrs</b>H2O.ai, since Feb 2020</div><div><b>10</b>production environments</div><div><b>3 clouds</b>AWS · Azure · GCP</div></div>
+    <div class="facts"><div><b>~7 yrs</b>H2O.ai, since Feb 2020</div><div><b>3 clouds</b>AWS · Azure · GCP</div></div>
   </div>
   <div class="stage"><canvas id="gl" style="" aria-label="3D film roll, drag to turn"></canvas><div class="drag hand">drag to turn</div></div>
 </div>
@@ -180,7 +180,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
    <h3>The five domains, and where they land in my work</h3>
    <div class="row"><div class="n">1</div><div class="t">Agentic architecture and orchestration</div><div class="d">Multi-agent coordination, task decomposition, session state. I already build QA agents with a human in the loop at each step that matters.</div><div class="w"><b>27%</b><div class="bar2"><i style="--w:100%"></i></div></div></div>
    <div class="row"><div class="n">2</div><div class="t">Tool design and MCP integration</div><div class="d">Clear tool contracts, error handling, MCP servers. The difference between an agent that acts and one that guesses.</div><div class="w"><b>18%</b><div class="bar2"><i style="--w:67%"></i></div></div></div>
-   <div class="row"><div class="n">3</div><div class="t">Claude Code configuration and workflows</div><div class="d">CLAUDE.md, custom skills, CI/CD. I run 17+ Claude Code skills across the QA lifecycle today.</div><div class="w"><b>20%</b><div class="bar2"><i style="--w:74%"></i></div></div></div>
+   <div class="row"><div class="n">3</div><div class="t">Claude Code configuration and workflows</div><div class="d">CLAUDE.md, custom skills, CI/CD.</div><div class="w"><b>20%</b><div class="bar2"><i style="--w:74%"></i></div></div></div>
    <div class="row"><div class="n">4</div><div class="t">Prompt engineering and structured output</div><div class="d">Schemas, few-shot, validation loops. In Gauge the model writes the narrative and plain Python decides the score.</div><div class="w"><b>20%</b><div class="bar2"><i style="--w:74%"></i></div></div></div>
    <div class="row"><div class="n">5</div><div class="t">Context management and reliability</div><div class="d">Long sessions, escalation, failure handling. The same instincts I use to keep releases boring.</div><div class="w"><b>15%</b><div class="bar2"><i style="--w:55%"></i></div></div></div>
   </div>
@@ -193,7 +193,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
  <p class="sub rv">Started as an intern in the Chennai office, now a Senior Software Engineer in Quality Assurance at H2O.ai.</p>
  <div class="tl rv">
   <div class="job"><div class="date"><img class="cologo" src="assets/h2o-logo.svg" alt="H2O.ai logo" width="44" height="44"><b>Sep 2023 to present</b>Remote</div><div><h3>Senior Software Engineer, Quality Assurance</h3><div class="co">H2O.ai</div>
-   <ul><li>Run 10 production environments across AWS, Azure and GCP for Fortune 500 banking clients including TD Bank, on EKS, OpenShift ROSA and AKS.</li><li>Wrote 25 Terraform resource types that provision full stacks, plus Lambda autoscaling for ROSA machine pools.</li><li>Set up Azure Workload Identity end to end: 24 federated credentials across 11 namespaces, zero static secrets.</li><li>Built CI on Jenkins and GitHub Actions: 198 Playwright specs and a 1,600-function Python suite gate every PR.</li><li>Shipped an LLM test report generator into CI and 17+ Claude Code skills that run the QA lifecycle in plain English.</li></ul>
+   <ul><li>Run production environments across AWS, Azure and GCP for Fortune 500 banking clients including TD Bank, on EKS, OpenShift ROSA and AKS.</li><li>Set up Azure Workload Identity end to end, with zero static secrets.</li><li>Built CI on Jenkins and GitHub Actions: a 1,600-function Python suite gates every PR.</li><li>Shipped an LLM test report generator into CI and Claude Code skills that run the QA lifecycle in plain English.</li></ul>
    <div class="chips"><span>Kubernetes</span><span>Terraform</span><span>AWS</span><span>Azure</span><span>GCP</span><span>Python</span><span>Playwright</span><span>Claude Code</span></div></div></div>
   <div class="job"><div class="date"><img class="cologo" src="assets/h2o-logo.svg" alt="H2O.ai logo" width="44" height="44"><b>Jan 2021 to Aug 2023</b>Remote</div><div><h3>Software Engineer</h3><div class="co">H2O.ai</div>
    <ul><li>Built CI/CD and release pipelines for microservice ML applications serving CBA, TD Bank and Snowflake. Release velocity up 30%.</li><li>Delivered 15 production releases with teams in five countries, with runbooks and full documentation.</li><li>Built integration workflows for 3 enterprise applications in 3 weeks, on a framework the team still uses. Deployment efficiency up 50%.</li></ul>
@@ -208,16 +208,12 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
  <span class="kick rv">Proof</span><h2 class="rv">Numbers you can <em>check.</em></h2>
  <p class="sub rv">Read off repositories and live environments, not estimated. No user metrics, because my personal products don't have users yet.</p>
  <div class="grid rv">
-  <div class="stat"><b data-n="198">0</b><span>Playwright specs, every app and connector</span></div>
   <div class="stat"><b data-n="1600" data-plus="1">0</b><span>test functions in the Python suite</span></div>
-  <div class="stat"><b data-n="24">0</b><span>federated credentials, zero static secrets</span></div>
-  <div class="stat"><b data-n="25">0</b><span>Terraform resource types written</span></div>
  </div>
  <div class="cases">
   <div class="case rv"><span class="tag">Shipped at H2O.ai</span><h3>A test report that cites its sources</h3><p>A reusable GitHub Actions workflow reads JUnit results, asks an LLM to explain them, and renders a report with a verdict and a root cause for each failure. Every claim links back to the run, the file and the test. If the model is down, the report still ships with data only.</p><div class="chips"><span>Python</span><span>H2OGPTE</span><span>GitHub Actions</span></div></div>
-  <div class="case rv"><span class="tag">Shipped at H2O.ai</span><h3>A QA lifecycle you can run in plain English</h3><p>17+ Claude Code skills that deploy, test, verify, score and report across release candidates, with a human in the loop at every step that matters.</p><div class="chips"><span>Claude Code</span><span>Playwright</span><span>MCP-style tools</span></div></div>
+  <div class="case rv"><span class="tag">Shipped at H2O.ai</span><h3>A QA lifecycle you can run in plain English</h3><p>Claude Code skills that deploy, test, verify, score and report across release candidates, with a human in the loop at every step that matters.</p><div class="chips"><span>Claude Code</span><span>Playwright</span><span>MCP-style tools</span></div></div>
   <div class="case rv"><span class="tag">Live, deployed</span><h3>Gauge</h3><p>Tells a learner whether they understand a concept or only recognise the words. Plain Python computes the score from fixed thresholds. The model only writes the explanation. 8 live endpoints.</p><div class="chips"><span>FastAPI</span><span>Groq</span><span>Supabase</span></div></div>
-  <div class="case rv"><span class="tag">Banking cluster</span><h3>Zero static secrets</h3><p>Ten services in a bank's environment each held a long-lived secret someone had to rotate. I replaced them with federated identities written as Terraform loops, plus a script that audits every namespace.</p><div class="chips"><span>Azure Workload Identity</span><span>Terraform</span></div></div>
  </div>
 </section>
 
@@ -229,13 +225,13 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
    <p>I spent nearly seven years on the unglamorous part of software: making sure ML platforms work for clients who audit everything. Testing, release, identity, environments.</p>
    <p>Now I build AI agents the same way. Deterministic where it matters. Model-written only where it's safe. Evaluated before it ships, reversible when it's wrong.</p>
    <p>I work from India and can overlap with US Pacific hours.</p>
-   <p>Most of my work is the check nobody sees. Every pull request on my team runs through 198 Playwright specs and a 1,600-function Python suite before it merges. If something breaks, I want to hear it from a test and not from a client.</p>
+   <p>Most of my work is the check nobody sees. Every pull request on my team runs through a 1,600-function Python suite before it merges. If something breaks, I want to hear it from a test and not from a client.</p>
    <p class="hand">Tell me what you're deploying.</p>
   </div>
  </div>
  <div class="skills rv">
   <div><h4>Agents and AI</h4><p>Claude Code, Claude API, MCP, evals and golden cases, RAG, structured output, deterministic scoring, human-in-the-loop design</p></div>
-  <div><h4>Cloud and platform</h4><p>AWS, Azure, GCP, Kubernetes, OpenShift ROSA, Terraform, Helm, Lambda, Workload Identity</p></div>
+  <div><h4>Cloud and platform</h4><p>AWS, Azure, GCP, Kubernetes, OpenShift ROSA, Terraform, Helm, Workload Identity</p></div>
   <div><h4>Quality and delivery</h4><p>Python, Playwright, pytest, Jenkins, GitHub Actions, Docker, Grafana, runbooks</p></div>
  </div>
 </section>
