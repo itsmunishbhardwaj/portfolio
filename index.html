@@ -209,7 +209,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
  .frame.nxt{width:70vw}
 }
 .reel .why{font-size:clamp(20px,2.4vw,28px);line-height:1.35;font-weight:600;letter-spacing:-.01em;margin:10px 0 26px;max-width:760px;color:#1d1d1f}.reel .cblock{margin-top:28px;padding-top:26px;border-top:1px solid #ddd5c6}.reel .cblock h2{font-size:clamp(28px,3.6vw,44px);margin:0}.reel .cblock h2 em{font-family:"Instrument Serif",serif;font-weight:400}.reel .cblock p{margin:10px 0 18px;font-size:17px;color:#515154}.reel .cblock .cta{justify-content:flex-start;flex-wrap:wrap}.reel .cblock .btn.p{background:#1d1d1f;color:#fff;border-color:#1d1d1f}.reel .cblock .btn.s{background:transparent;color:#1d1d1f;border-color:#8e8e93}.reel .cblock .btn.s:hover{background:#1d1d1f;color:#fff}.reel .kick{font-family:Caveat,cursive;font-weight:700;font-size:22px;letter-spacing:0;text-transform:none;color:#a94e2b}
-.reel .say{font-family:Caveat,cursive;font-weight:600;font-size:clamp(22px,2.2vw,28px);line-height:1.15;margin:2px 0 0;color:#5a4a3a;max-width:640px}
+.reel .say{text-wrap:balance;font-family:Caveat,cursive;font-weight:600;font-size:clamp(22px,2.2vw,28px);line-height:1.15;margin:2px 0 0;color:#5a4a3a;max-width:640px}
 .reel .tales{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:10px 0 0}
 .reel .bev{font-family:Caveat,cursive;font-weight:700;font-size:clamp(34px,3.6vw,46px);line-height:1;color:#d97757;text-decoration:none;text-shadow:1px 1px 0 #f6d9cc,2px 2px 0 #a94e2b,3px 3px 0 #7d3a20,4px 8px 10px rgba(0,0,0,.35);transition:transform .2s}
 .reel .bev:hover{transform:translateY(-3px) rotate(-2deg)}
@@ -240,7 +240,24 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
 .frame.cur{background:rgba(241,235,224,.78)!important;backdrop-filter:blur(2px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 0 0 2px rgba(241,235,224,.16)!important}
 .frame.nxt{background:linear-gradient(135deg,#c9663f,#a94e2b)!important;opacity:.78!important}
 @media(max-width:700px){.reel .pun{font-size:19px;letter-spacing:.1em}.reel .cal{font-size:13px;padding:13px 20px}.reel .cblock h2{font-size:34px}}
+.reel .kick{font-family:"Courier Prime",monospace!important;font-size:12px;letter-spacing:.2em}
+.reel .say{text-wrap:balance;font-family:"Courier Prime",monospace!important;font-size:clamp(15px,1.5vw,19px);line-height:1.45;color:#2a2018;max-width:none;margin:8px 0 0;font-weight:400}
+.reel .two{font-family:"Courier Prime",monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#4a3a2c;margin:18px 0 0}
+.reel .ends{margin:6px 0 0}
+.reel .pun{font-family:"Bebas Neue",sans-serif!important;font-weight:400;font-size:clamp(34px,4.4vw,56px);letter-spacing:.08em;line-height:1}
+.reel .cblock{display:grid;grid-template-columns:1.25fr 1fr;gap:28px 40px;align-items:end;margin-top:18px;padding-top:26px}
+.reel .lock{grid-column:1}.reel .lock svg{display:block;width:100%;height:auto;overflow:visible}
+.reel .t1,.reel .t2{font-family:"Bebas Neue",sans-serif;fill:#14100b}
+.reel .side{grid-column:2;padding-bottom:6px}
+.reel .cblock p.sub{font-family:"Courier Prime",monospace!important;font-size:clamp(14px,1.35vw,17px);line-height:1.5;margin:0 0 16px;color:#2a2018}
+.reel .cal{font-family:"Courier Prime",monospace!important;font-weight:700;font-size:15px}
+.reel .ics{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;border-top:1px solid rgba(60,40,20,.28);padding-top:20px;margin:0}
+.reel .ics i{width:34px;height:34px}
+.frame.cur{background:rgba(241,235,224,.6)!important}
+.frame.nxt{opacity:.6!important}
+@media(max-width:700px){.reel .cblock{grid-template-columns:1fr}.reel .side{grid-column:1}.reel .pun{font-size:34px}.reel .cal{font-size:13px}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <header class="top"><div class="bar">
@@ -358,9 +375,10 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
   <div class="frame cur">
    <span class="kick">Why a film strip?</span>
    <p class="say">&ldquo;I love filmmaking, and I wanted to bring that personality into my technical showcase.&rdquo;</p>
+   <p class="two">My two products that tell a story:</p>
    <div class="ends"><a class="pun" href="#yaadein">Yaadein</a><a class="pun" href="#becoming">Becoming</a></div>
-   <div class="cblock"><h2>Tell me what you're building.</h2><p class="sub">Thirty minutes. I'll walk through how I'd make your agent safe to put in front of a customer.</p>
-    <a class="cal" href="https://calendly.com/iammunishbhardwaj/30min">Book 30 minutes with me <span aria-hidden="true">&rarr;</span></a>
+   <div class="cblock"><div class="lock"><svg viewBox="0 0 540 175" role="img" aria-label="Tell me what you're building."><text class="t1" x="0" y="52" font-size="71" textLength="540" lengthAdjust="spacing">TELL ME WHAT YOU'RE</text><text class="t2" x="0" y="170" font-size="150" textLength="540" lengthAdjust="spacing">BUILDING.</text></svg></div>
+    <div class="side"><p class="sub">Thirty minutes. I'll walk through how I'd make your agent safe to put in front of a customer.</p><a class="cal" href="https://calendly.com/iammunishbhardwaj/30min">Book 30 minutes with me &rarr;</a></div>
     <div class="ics"><a href="https://www.linkedin.com/in/itsmunishbhardwaj" aria-label="LinkedIn profile"><i><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.75 9.75h3.8v1.6h.06c.53-1 1.82-2.05 3.75-2.05 4 0 4.74 2.63 4.74 6.05V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.32-1.96 2.69V21h-4z"/></svg></i></a><a href="https://github.com/itsmunishbhardwaj" aria-label="GitHub profile"><i><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></i></a><a href="assets/munish-bhardwaj-resume.pdf" download aria-label="Download resume (PDF)"><i><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M6 2.5h8l5 5V21a.5.5 0 0 1-.5.5h-12A.5.5 0 0 1 6 21z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M14 2.5V8h5"/><text x="12.5" y="17.5" text-anchor="middle" font-size="6.2" font-weight="800" font-family="Inter,Arial,sans-serif" fill="currentColor">PDF</text></svg></i></a><a href="mailto:itsbhardwaj@icloud.com" aria-label="Email Munish"><i><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3.5 7 8.5 6.5L20.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></i></a></div></div>
   </div>
   <div class="frame nxt" aria-hidden="true"><span class="fn">12A</span></div>
