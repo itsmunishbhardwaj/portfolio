@@ -184,7 +184,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
 <body>
 <header class="top"><div class="bar">
   <a class="logo" href="#top"><i></i>Munish Bhardwaj</a>
-  <nav class="pill" id="pill"><a href="#top" class="on">Home</a><a href="#cases">Case studies</a><a href="#work">Work</a><a href="#overlap">Film</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <nav class="pill" id="pill"><a href="#top" class="on">Home</a><a href="#cases">Case studies</a><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
   <div class="rt"><button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Turn sound and haptics on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="w1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M18.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="m16 9 5 6M21 9l-5 6"/></svg><span id="sndl">Sound off</span></button><div class="open">Open to work</div></div>
 </div></header>
 
@@ -222,8 +222,8 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
    <p class="ev">Public: <a href="https://story.yaadeinmemories.com" target="_blank" rel="noopener">the full case study</a>. Team of four, 100xEngineers capstone, October 2026.</p></div>
   <div class="case rv"><span class="tag">TD Bank</span><h3>The connector that was the last hurdle to a contract</h3>
    <dl><dt>The problem</dt><dd>One Delta Lake data connector had to work on the bank's own data before they would sign. Loads kept failing on nested columns.</dd>
-   <dt>What I did</dt><dd>This was a two-person effort and I was part of the team, on development and testing of the connector. I ran a 10 GB load live with the bank's engineers. When nested columns failed, we built a workaround through the Databricks SQL warehouse instead of asking the bank to reshape its data. It later became a product fix.</dd>
-   <dt>The result</dt><dd>It cleared the last hurdle before the contract, and TD Bank is now a production customer.</dd></dl>
+   <dt>What I did</dt><dd>I worked on this with a teammate. I helped develop the connector and I tested it. I worked with the bank's engineers from the first prototype, including a 10 GB run live on a call with them. When loads failed on nested columns, we built a workaround through the Databricks SQL warehouse instead of asking the bank to reshape its data. It became a product fix.</dd>
+   <dt>The result</dt><dd>It cleared the last hurdle to a multi-year contract.</dd></dl>
    <p class="ev">Customer work, so no screenshots or deal details.</p></div>
   <div class="case rv"><span class="tag">Banking clients</span><h3>Rebuild the customer's world before you fix anything</h3>
    <dl><dt>The problem</dt><dd>Banks reported issues we could not reproduce in our own lab, because their sign-in, data and locked-down networks look nothing like ours.</dd>
@@ -240,10 +240,10 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
    <dt>What I did</dt><dd>Built a life planner organised by purpose, not time: a year-as-history view that zooms to month, week and day, a goal ladder from vision down to daily levers, a plan-versus-actual day, a weekly review, and a log of evidence for and against the person you're building. Carter, a coach agent, works through tools over your goals and logs, with Telegram and in-app chat, and Google Calendar syncs both ways. Every user's data is locked to them in the database.</dd>
    <dt>The result</dt><dd>It works and I use it myself. It has no other users yet, so I am not claiming usage. Goal lifecycle, habits and AI weekly review are planned, not built.</dd></dl>
    <p class="ev">Public: <a href="https://becoming-virid.vercel.app" target="_blank" rel="noopener">the live app</a> and <a href="https://github.com/itsmunishbhardwaj/becoming" target="_blank" rel="noopener">the code</a>.</p></div>
-  <div class="case rv"><span class="tag">Government-grade environments</span><h3>Software that has to work with the internet turned off</h3>
-   <dl><dt>The problem</dt><dd>FedRAMP High environments are sealed. Software that quietly assumes internet access fails there, and no release may go to a government customer without quality sign-off.</dd>
-   <dt>What I did</dt><dd>Acted as quality gatekeeper for the FedRAMP environments, checking the fixes for known security vulnerabilities. Traced an app that hung on its loading screen to a blocked connection. Sealed off a test environment for days and wrote down every blocked download. Took a Snowflake connector through security review.</dd>
-   <dt>The result</dt><dd>H2O.ai announced FedRAMP High in May 2026. The Snowflake connector passed security review the first time, in 2 to 3 months instead of about 5.</dd></dl>
+  <div class="case rv"><span class="tag">Security and compliance</span><h3>Earning security trust at banks and in government</h3>
+   <dl><dt>The problem</dt><dd>Banks and federal customers will not run software in their own environments unless it meets their security standards.</dd>
+   <dt>What I did</dt><dd>Built deployments to banks' security standards, with no stored passwords and a sealed private cluster. Kept FedRAMP environments release-ready. A connector passed Snowflake's security review the first time.</dd>
+   <dt>The result</dt><dd>FedRAMP readiness was essential to a US federal deal. The Snowflake review took 2 to 3 months instead of 5.</dd></dl>
    <p class="ev">Customer and security detail stays private.</p></div>
   <div class="case rv wide"><span class="tag">Production support</span><h3>Make the same fix take minutes, not hours</h3>
    <dl><dt>The problem</dt><dd>The same production problems kept coming back, and the fix lived in one person's head.</dd>
@@ -269,27 +269,6 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
  </div>
 </section>
 
-<section id="overlap">
- <span class="kick rv">Film and engineering</span><h2 class="rv">Two sides. <em>One overlap.</em></h2>
- <p class="sub rv">I make documentaries and I test AI systems for banks. They meet in two places: asking a good question, and checking whether the answer is true.</p>
- <div class="venn rv">
-  <div class="vc l"></div><div class="vc r"></div>
-  <div class="vt l"><span class="k">Documentary and film</span><ul>
-   <li>A family documentary<i>in progress</i></li>
-   <li>Hampta Pass trek documentary<i>voiceover journals, on hold</i></li>
-   <li>DARSHAN, a satirical short<i>in development</i></li>
-   <li>Mahabharat, an AI-made trailer<i>paused</i></li></ul></div>
-  <div class="vt m"><span class="k">Where they meet</span><ul>
-   <li><b>Yaadein.</b> The craft of asking, plus a way to measure it. I directed its demo video.</li>
-   <li><b>Becoming.</b> A product about a person's story, built with a coach agent.</li>
-   <li><b>Map first.</b> A storyboard before the shoot, a test map before automating.</li></ul></div>
-  <div class="vt r"><span class="k">Engineering and QA</span><ul>
-   <li>Bank environment copies</li>
-   <li>A 1,600-test release gate</li>
-   <li>Quality sign-off for FedRAMP releases</li>
-   <li>Agents that ask before they act</li></ul></div>
- </div>
-</section>
 
 <section id="about">
  <div class="about">
