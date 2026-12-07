@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#ffffff;--ink:#1d1d1f;--mut:#6e6e73;--line:#d2d2d7;--card:#ffffff;--acc:#d97757;--acc2:#1d1d1f;--dark:#1d1d1f;--cl:#d97757;--cl2:#b9562f}
+:root{--bg:#ffffff;--ink:#1d1d1f;--mut:#58585d;--line:#d2d2d7;--card:#ffffff;--acc:#d97757;--acc2:#1d1d1f;--dark:#1d1d1f;--cl:#d97757;--cl2:#b9562f}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:#e4e4e2 url(assets/vellum-mist.jpg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400}
 .hand{font-family:Caveat,cursive;font-weight:700}
@@ -83,7 +83,7 @@ h2 em{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic}
 /* work */
 .tl{border-top:1px solid var(--line)}
 .job{display:grid;grid-template-columns:230px 1fr;gap:30px;padding:34px 0;border-bottom:1px solid var(--line)}
-.job .date{font-size:15px;color:var(--mut)}.job .date b{display:block;color:var(--ink);font-size:17px}
+.job .date{font-size:15px;color:var(--mut)}.job .cologo{display:block;width:44px;height:44px;margin-bottom:14px}.job .date b{display:block;color:var(--ink);font-size:17px}
 .job h3{margin:0 0 4px;font-size:25px;letter-spacing:-.01em}
 .job .co{color:var(--mut);margin-bottom:14px;font-size:15px}
 .job ul{margin:0;padding-left:20px;color:#3d382f}.job li{margin:7px 0}
@@ -102,11 +102,11 @@ h2 em{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic}
 .case p{margin:0;color:#4a443a;font-size:15.5px}
 .case .chips{margin-top:18px}
 /* about */
-.about{display:grid;grid-template-columns:340px 1fr;gap:56px;align-items:center}
-.photo{border-radius:28px;overflow:hidden;aspect-ratio:3/4;background:#ddd;transform:rotate(-2deg);box-shadow:0 30px 50px -30px rgba(23,20,15,.6)}
-.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.about{display:flow-root}.about h2.ab::before{content:"About";display:block;font-size:13px;line-height:1.4;letter-spacing:.14em;text-transform:uppercase;color:#86868b;font-weight:600;margin-bottom:12px;padding-left:16px}.about .photo{float:left;width:400px;margin:0 6px 0 20px;shape-outside:polygon(0% 0%,62.0% 0.0%,62.0% 1.2%,62.0% 2.5%,62.0% 3.8%,62.0% 5.0%,62.0% 6.2%,62.0% 7.5%,62.0% 8.8%,62.0% 10.0%,62.0% 11.2%,56.2% 12.5%,60.0% 13.8%,62.0% 15.0%,63.5% 16.2%,64.5% 17.5%,65.2% 18.8%,65.8% 20.0%,66.3% 21.2%,66.3% 22.5%,66.2% 23.8%,65.8% 25.0%,68.0% 26.2%,69.2% 27.5%,70.0% 28.7%,70.0% 30.0%,69.8% 31.2%,69.8% 32.5%,69.8% 33.8%,69.8% 35.0%,69.0% 36.2%,68.3% 37.5%,68.8% 38.8%,69.0% 40.0%,69.0% 41.2%,69.0% 42.5%,68.7% 43.8%,68.5% 45.0%,68.0% 46.2%,67.2% 47.5%,66.2% 48.8%,64.5% 50.0%,64.2% 51.2%,63.8% 52.5%,63.7% 53.8%,63.5% 55.0%,63.0% 56.2%,62.2% 57.5%,60.5% 58.8%,59.2% 60.0%,60.5% 61.3%,63.7% 62.5%,67.5% 63.7%,69.5% 65.0%,72.8% 66.2%,75.5% 67.5%,78.7% 68.8%,81.3% 70.0%,84.2% 71.2%,87.5% 72.5%,90.2% 73.8%,93.0% 75.0%,95.0% 76.2%,96.2% 77.5%,97.2% 78.8%,98.2% 80.0%,99.0% 81.2%,99.8% 82.5%,99.8% 83.8%,99.8% 85.0%,99.8% 86.2%,99.8% 87.5%,99.8% 88.8%,99.8% 90.0%,99.8% 91.2%,99.8% 92.5%,99.8% 93.8%,99.8% 95.0%,99.8% 96.2%,99.8% 97.5%,99.8% 98.8%,100% 100%,0% 100%) content-box;shape-margin:11px}.about .txt{display:block}
+.photo{aspect-ratio:3/4}
+.photo img{width:100%;height:100%;object-fit:contain;display:block}
 .about p{font-size:19px;color:#3d382f;margin:0 0 16px}
-.about p.hand{font-size:30px;color:#86868b;margin-top:10px}
+.about p.hand{text-align:center;font-size:30px;color:#86868b;margin-top:10px}
 .skills{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
 .skills div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
 .skills h4{margin:0 0 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#86868b}
@@ -133,7 +133,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
  .row{grid-template-columns:34px 1fr 70px}.row .d{grid-column:2/4;grid-row:2}
  .job{grid-template-columns:1fr;gap:10px}
  .grid{grid-template-columns:repeat(2,1fr)}.cases{grid-template-columns:1fr}
- .about{grid-template-columns:1fr;gap:34px}.photo{max-width:300px}
+.about .photo{float:none;shape-outside:none;width:min(300px,80%);margin:0 auto 20px}
  .skills{grid-template-columns:1fr}
  .contact{grid-template-columns:1fr;padding:36px 24px;border-radius:26px}
  section{padding-top:84px}
@@ -192,13 +192,13 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
  <span class="kick rv">Work</span><h2 class="rv">One company. <em>Three steps up.</em></h2>
  <p class="sub rv">Started as an intern in the Chennai office, now a Senior Software Engineer in Quality Assurance at H2O.ai.</p>
  <div class="tl rv">
-  <div class="job"><div class="date"><b>Sep 2023 to present</b>Remote</div><div><h3>Senior Software Engineer, Quality Assurance</h3><div class="co">H2O.ai</div>
+  <div class="job"><div class="date"><img class="cologo" src="assets/h2o-logo.svg" alt="H2O.ai logo" width="44" height="44"><b>Sep 2023 to present</b>Remote</div><div><h3>Senior Software Engineer, Quality Assurance</h3><div class="co">H2O.ai</div>
    <ul><li>Run 10 production environments across AWS, Azure and GCP for Fortune 500 banking clients including TD Bank, on EKS, OpenShift ROSA and AKS.</li><li>Wrote 25 Terraform resource types that provision full stacks, plus Lambda autoscaling for ROSA machine pools.</li><li>Set up Azure Workload Identity end to end: 24 federated credentials across 11 namespaces, zero static secrets.</li><li>Built CI on Jenkins and GitHub Actions: 198 Playwright specs and a 1,600-function Python suite gate every PR.</li><li>Shipped an LLM test report generator into CI and 17+ Claude Code skills that run the QA lifecycle in plain English.</li></ul>
    <div class="chips"><span>Kubernetes</span><span>Terraform</span><span>AWS</span><span>Azure</span><span>GCP</span><span>Python</span><span>Playwright</span><span>Claude Code</span></div></div></div>
-  <div class="job"><div class="date"><b>Jan 2021 to Aug 2023</b>Remote</div><div><h3>Software Engineer</h3><div class="co">H2O.ai</div>
+  <div class="job"><div class="date"><img class="cologo" src="assets/h2o-logo.svg" alt="H2O.ai logo" width="44" height="44"><b>Jan 2021 to Aug 2023</b>Remote</div><div><h3>Software Engineer</h3><div class="co">H2O.ai</div>
    <ul><li>Built CI/CD and release pipelines for microservice ML applications serving CBA, TD Bank and Snowflake. Release velocity up 30%.</li><li>Delivered 15 production releases with teams in five countries, with runbooks and full documentation.</li><li>Built integration workflows for 3 enterprise applications in 3 weeks, on a framework the team still uses. Deployment efficiency up 50%.</li></ul>
    <div class="chips"><span>Jenkins</span><span>Docker</span><span>CI/CD</span><span>Grafana</span><span>Python</span></div></div></div>
-  <div class="job"><div class="date"><b>Feb 2020 to Dec 2020</b>Chennai</div><div><h3>Intern, Data Science and SDET (Q-AML app)</h3><div class="co">H2O.ai</div>
+  <div class="job"><div class="date"><img class="cologo" src="assets/h2o-logo.svg" alt="H2O.ai logo" width="44" height="44"><b>Feb 2020 to Dec 2020</b>Chennai</div><div><h3>Intern, Data Science and SDET (Q-AML app)</h3><div class="co">H2O.ai</div>
    <ul><li>Automated CI/CD frameworks for ML model deployment using Jenkins and Docker.</li></ul>
    <div class="chips"><span>Jenkins</span><span>Docker</span><span>CI/CD</span><span>Python</span></div></div></div>
  </div>
@@ -223,12 +223,13 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
 
 <section id="about">
  <div class="about">
-  <div class="photo rv"><img src="assets/munish-portrait.jpg" alt="Munish Bhardwaj" loading="lazy"></div>
+  <div class="photo"><img src="assets/munish-cutout.webp" alt="Munish Bhardwaj" width="600" height="800" loading="lazy"></div>
   <div class="rv">
-   <span class="kick">About</span><h2>Quality, then <em>agents.</em></h2>
+   <h2 class="ab">Quality, then <em>agents.</em></h2>
    <p>I spent nearly seven years on the unglamorous part of software: making sure ML platforms work for clients who audit everything. Testing, release, identity, environments.</p>
    <p>Now I build AI agents the same way. Deterministic where it matters. Model-written only where it's safe. Evaluated before it ships, reversible when it's wrong.</p>
    <p>I work from India and can overlap with US Pacific hours.</p>
+   <p>Most of my work is the check nobody sees. Every pull request on my team runs through 198 Playwright specs and a 1,600-function Python suite before it merges. If something breaks, I want to hear it from a test and not from a client.</p>
    <p class="hand">Tell me what you're deploying.</p>
   </div>
  </div>
