@@ -107,7 +107,7 @@ h2 em{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic}
 .photo img{width:100%;height:100%;object-fit:contain;display:block}
 .about p{font-size:19px;color:#3d382f;margin:0 0 16px}
 .about p.hand{text-align:center;font-size:30px;color:#86868b;margin-top:10px}
-.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:130px}
 .skills div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
 .skills h4{margin:0 0 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#86868b}
 .skills p{margin:0;font-size:15.5px;color:#3d382f}
@@ -146,7 +146,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
 .dom b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--cl2);margin-bottom:6px}
 .cred{font-size:14px;color:var(--mut);margin:-18px 0 30px}
 .cred b{color:var(--ink)}
-.cs{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.cs{display:grid;grid-template-columns:repeat(2,1fr);gap:150px 18px;margin-top:80px}
 .cs .case{display:flex;flex-direction:column}
 .cs .case:hover{transform:none;box-shadow:none}
 .cs .case h3{font-size:22px}
@@ -282,6 +282,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
 .end-foot{display:flex;justify-content:space-between;max-width:1000px;margin:0 auto;padding:18px 56px 6px;font:600 12px Inter,sans-serif;color:#a89f90}
 @media(max-width:900px){.end-frame{display:block;margin:8px 14px;padding:30px 22px 22px}.end-frame h2{font-size:30px}.end-frame h2 em{font-size:80px}.end-t{margin:18px 0 20px;font-size:18px}.end-after{margin-top:60px;padding:40px 22px 32px}.end-after p{font-size:17px}.end-strip{border-radius:28px 28px 0 0}.end-holes{background:repeating-linear-gradient(90deg,#d8d3c9 0 22px,transparent 22px 40px)}.end-edge{gap:30px;padding:12px}.end-foot{flex-direction:column;gap:6px;padding:16px 22px 6px}}
 /* film roll-out branch */
+.tl .job+.job{margin-top:110px}
 html,body{overflow-x:clip}
 .intro{height:145vh}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
@@ -508,7 +509,7 @@ const rim=new THREE.DirectionalLight(0xffe2cc,.35);rim.position.set(5,2,-6);scen
 const lin=c=>new THREE.Color(c).convertSRGBToLinear();
 
 const group=new THREE.Group();scene.add(group);
-const world=new THREE.Group();world.position.set(0,.1,0);group.add(world);
+const world=new THREE.Group();world.position.set(innerWidth<700?-.55:0,.1,0);group.add(world);
 const GY=-.9;
 // ground that only catches the shadow
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:.16}));

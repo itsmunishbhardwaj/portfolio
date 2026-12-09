@@ -10,7 +10,7 @@ const STEP=4;
 let vw=0,vh=0,dpr=1,stripH=76,PIN=0,narrow=false;
 let px,py,rel,filmAt,kk,n=0,pageH=0;
 // ---------- film texture ----------
-const TH=256;let tex=null,texW=1,pitchT=1,pitchW=1;
+const TH=512;let tex=null,texW=1,pitchT=1,pitchW=1;
 const portrait=new Image();portrait.src='assets/munish-portrait.jpg';
 const FR=[{t:'photo'},{t:'c',bg:'#d97757',k:'H2O.AI',b:'Senior Engineer, QA',fg:'#101010'},{t:'c',bg:'#101010',k:'SINCE 2020',b:'7 years',fg:'#f6d9c8'},
  {t:'c',bg:'#f6d9c8',k:'BANKS',b:'TD Bank, CBA',fg:'#101010'},{t:'c',bg:'#d97757',k:'AGENTS',b:'Tested before they ship',fg:'#101010'},{t:'c',bg:'#101010',k:'CLOUDS',b:'AWS Azure GCP',fg:'#f6d9c8'},
@@ -64,21 +64,27 @@ function build(){
   pageH=document.documentElement.scrollHeight;
   const e=narrow?-8:-18,E=W-e; // edge anchors: the film runs half off the page edge
   const m=window.__mouth||{x:W*.56,y:vh*.5},mx=m.x,my=m.y;
-  const P=narrow?[[mx-14,my],[mx,my],[mx+W*.1,my+4],[W*.86,my+vh*.12],[W*.9,vh*1.0],[W*.96,vh*1.7]]:[[mx-14,my],[mx,my],[mx+W*.1,my+4],[W*.82,my+vh*.12],[W*.88,vh*1.05]];
+  const P=narrow?[[mx-14,my],[mx,my],[mx+W*.17,my+6],[W*.9,my+vh*.14],[W*.9,vh*1.0],[W*.94,vh*1.7]]:[[mx-14,my],[mx,my],[mx+W*.1,my+4],[W*.82,my+vh*.12],[W*.88,vh*1.05]];
   // swing through the empty right of the first screen, then across to the left in the gap above Case studies
   const hy=hr.y,hh=hr.h;
   if(!narrow)P.push([W*.9,hy+hh*.4],[W*.8,hy+hh*.8]);else P.push([E,hy+hh*.3],[E,hy+hh*.65],[W*.85,hy+hh*.95]);
   P.push([W*.4,cases.y+40],[W*.1,cases.y+70],[e,cases.y+240]);
-  // down the left edge of Case studies, in and out of the gutter
-  let side=1;const end1=work.y-60;
-  for(let y=cases.y+640;y<end1;y+=620){P.push([side>0?E:e,y]);side=-side}
-  P.push([side>0?W*.8:W*.2,work.y+50],[side>0?E:e,work.y+420]);side=-side;
-  for(let y=work.y+900;y<about.y-80;y+=620){P.push([side>0?E:e,y]);side=-side}
-  P.push([W*.5,about.y+50],[side>0?E:e,about.y+520]);side=-side;
+  // the strip crosses the open bands between rows and sections, edge to edge
+  let atRight=false;
+  const cross=(y)=>{const a=atRight?E:e,b=atRight?e:E;P.push([a,y-45],[W*.5,y],[b,y+45]);atRight=!atRight};
+  const rects=sel=>[...document.querySelectorAll(sel)].map(docRect);
+  const gapsOf=list=>{const g=[];let rowB=-1;const rows=[];list.sort((p,q)=>p.y-q.y).forEach(c=>{const last=rows[rows.length-1];if(last&&Math.abs(last.y-c.y)<30){last.b=Math.max(last.b,c.y+c.h)}else rows.push({y:c.y,b:c.y+c.h})});for(let k=1;k<rows.length;k++)g.push((rows[k-1].b+rows[k].y)/2);return g};
+  const cs=rects('.cs .case');
+  if(cs.length){cross(cs.reduce((a,c)=>Math.min(a,c.y),1e9)-70);gapsOf(cs.slice()).forEach(cross)}
+  cross(work.y+45);
+  gapsOf(rects('.tl .job')).forEach(cross);
+  cross(about.y+45);
+  const sk=rects('.skills')[0];if(sk)cross(sk.y-60);
   const ar=docRect($('.end-after'));
-  P.push([side>0?W*.85:W*.15,ar.y-30],[side>0?E:e,ar.y+ar.h*.5],[side>0?W*.8:W*.2,lr.y+30]);
+  cross(ar.y-40);
+  const side=atRight?1:-1;
   // the turn: in from the side, curling toward the viewer, landing in the contact frame
-  const fromL=side<0;
+  const fromL=!atRight;
   P.push([fromL?W*.2:W*.8,lr.y+lr.h*.1],[W*.5+(fromL?-W*.12:W*.12),lr.y+lr.h*.28],[W*.5,lr.y+lr.h*.46],[W*.5,lr.y+lr.h*.7],[W*.5,er.y+120]);
   const iLandAnchor=P.length-3;
   // Catmull-Rom, resample at even steps
@@ -94,7 +100,7 @@ function build(){
   n=xs.length;px=Float32Array.from(xs);py=Float32Array.from(ys);
   const iLand=anchorAt[1]||Math.floor(n*.97);
   // opening out near the can, and growing toward the viewer at the landing
-  const openRun=(narrow?300:560)/STEP;
+  const openRun=(narrow?170:560)/STEP;
   const Gend=Math.min(vw*.78,1000)/(stripH*.58);
   rel=new Float32Array(n);filmAt=new Float32Array(n);kk=new Float32Array(n);
   const pullRun=(vh*1.5)/STEP;
@@ -122,19 +128,28 @@ function draw(){
     if(i>feed||sy[i]>vh+stripH*4){limit=i;break}limit=i;
   }
   const scale=TH/stripH;
-  const creep=pin*1.0*(1);
+  const creep=pin*1.0*(1);let flip=false;
   for(let i=0;i<limit;){
     const x=sx[i],y=sy[i];
     if(x<-vw*.5||x>vw*1.5||y<-stripH*14||y>vh+stripH*14){i++;continue}
     const j=Math.min(limit,i+(rel[i]>2?1:2)),u=Math.max(0,i-2),v=Math.min(limit,j+1);
     let tx=sx[v]-sx[u],ty=sy[v]-sy[u];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
-    const len=Math.hypot(sx[j]-x,sy[j]-y)+1.4;
-    const h=stripH*rel[i];
-    const f=((filmAt[i]-kk[i]*creep)%1e9);
-    let uTex=(((f*scale)%texW)+texW)%texW;
-    const run=Math.max(1,(filmAt[j]-filmAt[i])*scale+ (1.4*scale/ Math.max(.13,rel[i])));
-    ctx.setTransform(dpr*tx,dpr*ty,-dpr*ty,dpr*tx,dpr*x,dpr*y);
-    ctx.drawImage(tex,uTex,0,run,TH,-.7,-h/2,len,h);
+    const len0=Math.hypot(sx[j]-x,sy[j]-y);
+    if(tx<-.35)flip=true;else if(tx>.35)flip=false;
+    const f=((filmAt[i]-kk[i]*creep)%1e9),f2=((filmAt[j]-kk[j]*creep)%1e9);
+    const hA=stripH*rel[i],hB=stripH*rel[j];
+    const sub=Math.abs(hB-hA)>2?4:1;
+    for(let q=0;q<sub;q++){
+      const a0=q/sub,a1=(q+1)/sub;
+      const x0=x+(sx[j]-x)*a0,y0=y+(sy[j]-y)*a0;
+      const h=hA+(hB-hA)*(a0+a1)/2,len=len0/sub+1.4;
+      const fa=(f+(f2-f)*a0)*scale,run=Math.max(1,(f2-f)*scale/sub+1.4*scale/Math.max(.13,rel[i]));
+      if(!flip){const uTex=((fa%texW)+texW)%texW;
+        ctx.setTransform(dpr*tx,dpr*ty,-dpr*ty,dpr*tx,dpr*x0,dpr*y0);ctx.drawImage(tex,uTex,0,run,TH,-.7,-h/2,len,h)}
+      else{const uTex=(((-fa-run)%texW)+texW)%texW;
+        const ox=x0+(len-.7)*tx,oy=y0+(len-.7)*ty;
+        ctx.setTransform(-dpr*tx,-dpr*ty,dpr*ty,-dpr*tx,dpr*ox,dpr*oy);ctx.drawImage(tex,uTex,0,run,TH,0,-h/2,len,h)}
+    }
     i=j;
   }
   // soft shadow is skipped; now let the film slip behind the page content
