@@ -56,7 +56,7 @@ function build(){
   vw=document.documentElement.clientWidth;vh=innerHeight;narrow=vw<=760;
   dpr=Math.min(devicePixelRatio||1,2);
   reelC.width=vw*dpr;reelC.height=vh*dpr;reelC.style.height=vh+'px';
-  const mo=window.__mouth;const sH=mo?Math.round(Math.max(40,mo.h*.9)):(narrow?48:76);if(sH!==stripH||!tex){stripH=sH;paintFilm()}
+  const mo=window.__mouth;const sH=mo?Math.round(Math.max(40,mo.h)):(narrow?48:76);if(sH!==stripH||!tex){stripH=sH;paintFilm()}
   intro.style.height=(vh*1.45)+'px';
   PIN=vh*.9;
   const W=vw,hr=docRect(hero),sec=id=>{const e=document.getElementById(id);return e?docRect(e):null};
@@ -95,11 +95,11 @@ function build(){
   const iLand=anchorAt[1]||Math.floor(n*.97);
   // opening out near the can, and growing toward the viewer at the landing
   const openRun=(narrow?300:560)/STEP;
-  const Gend=Math.min(vw*.78,1000)/stripH;
+  const Gend=Math.min(vw*.78,1000)/(stripH*.58);
   rel=new Float32Array(n);filmAt=new Float32Array(n);kk=new Float32Array(n);
   const pullRun=(vh*1.5)/STEP;
   for(let i=0;i<n;i++){
-    let o=1;
+    let o=1-.42*sm(i/openRun);
     const L=sm((i-iLand)/Math.max(1,(n-1-iLand)));o*=1+(Gend-1)*L*L;
     rel[i]=o;kk[i]=i<pullRun?1-sm(i/pullRun):0;
     if(i)filmAt[i]=filmAt[i-1]+STEP/o;
