@@ -56,17 +56,18 @@ function build(){
   vw=document.documentElement.clientWidth;vh=innerHeight;narrow=vw<=760;
   dpr=Math.min(devicePixelRatio||1,2);
   reelC.width=vw*dpr;reelC.height=vh*dpr;reelC.style.height=vh+'px';
-  const sH=narrow?48:76;if(sH!==stripH||!tex){stripH=sH;paintFilm()}
+  const mo=window.__mouth;const sH=mo?Math.round(Math.max(40,mo.h*.9)):(narrow?48:76);if(sH!==stripH||!tex){stripH=sH;paintFilm()}
   intro.style.height=(vh*1.45)+'px';
   PIN=vh*.9;
   const W=vw,hr=docRect(hero),sec=id=>{const e=document.getElementById(id);return e?docRect(e):null};
   const cases=sec('cases'),work=sec('work'),about=sec('about'),lr=docRect(land),er=docRect(endStrip);
   pageH=document.documentElement.scrollHeight;
   const e=narrow?-8:-18,E=W-e; // edge anchors: the film runs half off the page edge
-  const P=narrow?[[W*.5,vh*.5],[W*.56,vh*.8],[W*.74,vh*1.25],[W*.97,vh*1.7]]:[[W*.5,vh*.5],[W*.55,vh*.8],[W*.64,vh*1.25],[W*.72,vh*1.75]];
+  const m=window.__mouth||{x:W*.56,y:vh*.5},mx=m.x,my=m.y;
+  const P=narrow?[[mx-14,my],[mx,my],[mx+W*.1,my+4],[W*.86,my+vh*.12],[W*.9,vh*1.0],[W*.96,vh*1.7]]:[[mx-14,my],[mx,my],[mx+W*.1,my+4],[W*.82,my+vh*.12],[W*.88,vh*1.05]];
   // swing through the empty right of the first screen, then across to the left in the gap above Case studies
   const hy=hr.y,hh=hr.h;
-  if(!narrow)P.push([W*.84,hy+hh*.36],[W*.86,hy+hh*.6],[W*.74,hy+hh*.86]);else P.push([E,hy+hh*.3],[E,hy+hh*.65],[W*.85,hy+hh*.95]);
+  if(!narrow)P.push([W*.9,hy+hh*.4],[W*.8,hy+hh*.8]);else P.push([E,hy+hh*.3],[E,hy+hh*.65],[W*.85,hy+hh*.95]);
   P.push([W*.4,cases.y+40],[W*.1,cases.y+70],[e,cases.y+240]);
   // down the left edge of Case studies, in and out of the gutter
   let side=1;const end1=work.y-60;
@@ -98,7 +99,7 @@ function build(){
   rel=new Float32Array(n);filmAt=new Float32Array(n);kk=new Float32Array(n);
   const pullRun=(vh*1.5)/STEP;
   for(let i=0;i<n;i++){
-    const t=Math.min(1,i/openRun);let o=.13+.87*sm(t);
+    let o=1;
     const L=sm((i-iLand)/Math.max(1,(n-1-iLand)));o*=1+(Gend-1)*L*L;
     rel[i]=o;kk[i]=i<pullRun?1-sm(i/pullRun):0;
     if(i)filmAt[i]=filmAt[i-1]+STEP/o;
@@ -110,7 +111,7 @@ let sx=new Float32Array(0),sy=new Float32Array(0);
 function draw(){
   if(!n||!tex)return;
   const s=scrollY;window.__scrollY=s;
-  const pin=Math.min(s,PIN);
+  const pin=Math.min(s,PIN);window.__pinS=pin;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
   if(sx.length<n){sx=new Float32Array(n);sy=new Float32Array(n)}
   // leader length fed out of the canister during the pinned stretch
@@ -160,5 +161,6 @@ addEventListener('resize',rebuild);addEventListener('load',rebuild);
 if(window.ResizeObserver)new ResizeObserver(rebuild).observe(document.body);
 portrait.onload=()=>{if(tex)paintFilm();draw()};
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{paintFilm();draw()});
+addEventListener('mouthready',rebuild);
 collect();build();
 })();

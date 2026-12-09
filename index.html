@@ -532,7 +532,15 @@ const body=cyl(.5,1.28,new THREE.MeshStandardMaterial({map:labTex,roughness:.42,
 cyl(.54,.1,blk,.69);cyl(.54,.1,blk,-.69);
 cyl(.44,.2,blk,.84);cyl(.2,.3,blk,1.04);
 cyl(.52,.025,blk,.25);cyl(.52,.025,blk,-.25);
-can.position.set(0,GY+.605+.2,0);can.scale.setScalar(1.55);
+can.position.set(0,GY+.605+.2,0);can.scale.setScalar(1.25);
+// slit: felt lips on the right side of the canister; the label turns under them
+const SLIT_PHI=82*Math.PI/180,SLIT_H=.78;
+{const felt=new THREE.MeshStandardMaterial({color:lin(0x0c0b0b),roughness:.85,metalness:0,envMapIntensity:.3});
+ const lip=new THREE.Mesh(new THREE.BoxGeometry(.1,SLIT_H+.08,.12),felt);lip.position.set(Math.sin(SLIT_PHI)*.5,0,Math.cos(SLIT_PHI)*.5);lip.rotation.y=SLIT_PHI;lip.castShadow=true;can.add(lip);
+ const rl=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,SLIT_H+.04,20),new THREE.MeshStandardMaterial({color:lin(0x3a3633),roughness:.4,metalness:.3}));rl.position.set(Math.sin(SLIT_PHI)*.56,0,Math.cos(SLIT_PHI)*.56+.0);can.add(rl)}
+function setMouth(){group.updateMatrixWorld(true);cam.updateMatrixWorld(true);const w=canvas.clientWidth,h=canvas.clientHeight;
+ const P=(y)=>{const v=new THREE.Vector3(Math.sin(SLIT_PHI)*.6,y,Math.cos(SLIT_PHI)*.6);can.localToWorld(v);v.project(cam);return {x:(v.x+1)/2*w,y:(1-v.y)/2*h}};
+ const c=P(0),t=P(SLIT_H/2),b=P(-SLIT_H/2);window.__mouth={x:c.x,y:c.y,h:Math.abs(b.y-t.y)};window.dispatchEvent(new Event('mouthready'))}
 // ---------- film strip ----------
 const FW=1.2,FL=1.7,NPS=3,TH=.05,YC=GY+.605;
 const pts=[];
@@ -647,13 +655,13 @@ canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;ca
 canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5;if(drag){vY=(e.clientX-lx)*.01;rotY+=vY;rotX=Math.max(.05,Math.min(.9,rotX+(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY}});
 canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointerleave',()=>{drag=false;mx=my=0});
 function size(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.position.z=w<500?15:(w<760?13.5:12.2);cam.updateProjectionMatrix()}
-addEventListener('resize',size);size();
+addEventListener('resize',()=>{size();setMouth()});size();
 let t=0,vis=true;
-function frame(){requestAnimationFrame(frame);if(window.__glOff)return;t+=.016;const sy=window.__scrollY||0;rotY=-.35+sy*.0075+t*.12;rotX=.28;
+function frame(){requestAnimationFrame(frame);if(window.__glOff)return;t+=.016;const sy=window.__scrollY||0;rotY=0;rotX=.2;body.rotation.y=Math.PI-.7+(window.__pinS||0)/(.5*1.25*(canvas.clientHeight/6.5));
  if(!drag){vY*=.94;rotY+=vY;if(!reduce&&!still&&Math.abs(vY)<.002)rotY+=.0018}
  group.rotation.y+=((rotY+mx*.2)-group.rotation.y)*.12;group.rotation.x+=((rotX+my*.1)-group.rotation.x)*.12;
  renderer.render(scene,cam)}
-frame();
+group.rotation.x=.2;group.rotation.y=0;setMouth();frame();
 // sound + haptics (off by default, one toggle)
 const AC=window.AudioContext||window.webkitAudioContext;let ac=null,on=false;
 const canVib='vibrate' in navigator&&!reduce;
