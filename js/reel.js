@@ -1,0 +1,164 @@
+/* Kodak film roll-out: the canister is the only thing on screen at first. Scrolling pulls one long
+   film strip out of it; the strip is the thread through the page and ends by curving in to the contact frame. */
+(function(){
+const $=s=>document.querySelector(s);
+const reelC=$('#reel'),glC=$('#gl'),hint=$('.scrollhint'),intro=$('.intro'),hero=$('.hero'),endStrip=$('#contact'),land=$('.land'),header=$('header.top');
+if(!reelC||!intro)return;
+const ctx=reelC.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const STEP=4;
+let vw=0,vh=0,dpr=1,stripH=76,PIN=0,narrow=false;
+let px,py,rel,filmAt,kk,n=0,pageH=0;
+// ---------- film texture ----------
+const TH=256;let tex=null,texW=1,pitchT=1,pitchW=1;
+const portrait=new Image();portrait.src='assets/munish-portrait.jpg';
+const FR=[{t:'photo'},{t:'c',bg:'#d97757',k:'H2O.AI',b:'Senior Engineer, QA',fg:'#101010'},{t:'c',bg:'#101010',k:'SINCE 2020',b:'7 years',fg:'#f6d9c8'},
+ {t:'c',bg:'#f6d9c8',k:'BANKS',b:'TD Bank, CBA',fg:'#101010'},{t:'c',bg:'#d97757',k:'AGENTS',b:'Tested before they ship',fg:'#101010'},{t:'c',bg:'#101010',k:'CLOUDS',b:'AWS Azure GCP',fg:'#f6d9c8'},
+ {t:'c',bg:'#f6d9c8',k:'BECOMING',b:'A life planner',fg:'#101010'},{t:'c',bg:'#d97757',k:'CLAUDE',b:'Certified Architect',fg:'#101010'}];
+function paintFilm(){
+  const N=FR.length,pitch=Math.round(TH*1.5);pitchT=pitch;texW=pitch*N;
+  const extra=Math.round(TH*3);
+  const c=document.createElement('canvas');c.width=texW+extra;c.height=TH;const g=c.getContext('2d');
+  const draw=(ox)=>{
+    g.save();g.translate(ox,0);
+    const b=g.createLinearGradient(0,0,0,TH);b.addColorStop(0,'#1d1712');b.addColorStop(.5,'#120e0b');b.addColorStop(1,'#1d1712');
+    g.fillStyle=b;g.fillRect(0,0,texW,TH);
+    // sprocket holes, both edges
+    const hp=pitch/8,hw=hp*.5,hh=TH*.075;g.fillStyle='#e9e2d6';
+    for(let x=hp*.25;x<texW;x+=hp){[TH*.045,TH-TH*.045-hh].forEach(y=>{g.beginPath();g.roundRect?g.roundRect(x,y,hw,hh,hh*.28):g.rect(x,y,hw,hh);g.fill()})}
+    // edge print
+    g.fillStyle='rgba(217,137,63,.8)';g.font='600 '+TH*.045+'px Inter,sans-serif';g.textBaseline='middle';
+    for(let i=0;i<N;i++){g.fillText('MUNISH 400  \u25B8 '+(i+11)+'A',i*pitch+pitch*.08,TH*.165);g.fillText('SAFETY FILM',i*pitch+pitch*.08,TH*.835)}
+    const m=TH*.2,fh=TH-m*2;
+    for(let i=0;i<N;i++){
+      const f=FR[i],x=i*pitch+8,w=pitch-16,y=m;
+      g.save();g.beginPath();g.roundRect?g.roundRect(x,y,w,fh,10):g.rect(x,y,w,fh);g.clip();
+      if(f.t==='photo'){g.fillStyle='#2a1d17';g.fillRect(x,y,w,fh);
+        if(portrait.complete&&portrait.naturalWidth){const ar=portrait.naturalWidth/portrait.naturalHeight;let sw=w,sh=w/ar;if(sh<fh){sh=fh;sw=fh*ar}g.drawImage(portrait,x+(w-sw)/2,y+(fh-sh)*.25,sw,sh)}}
+      else{g.fillStyle=f.bg;g.fillRect(x,y,w,fh);g.fillStyle=f.fg;
+        g.globalAlpha=.7;g.font='600 '+fh*.1+'px Inter,sans-serif';g.textBaseline='alphabetic';g.fillText(f.k,x+w*.07,y+fh*.26);g.globalAlpha=1;
+        let sz=fh*.24;g.font='italic 400 '+sz+'px "Instrument Serif",serif';
+        const words=f.b.split(' ');let lines=[],cur='';
+        for(const wd of words){const t=cur?cur+' '+wd:wd;if(g.measureText(t).width>w*.86&&cur){lines.push(cur);cur=wd}else cur=t}lines.push(cur);
+        lines.forEach((l,j)=>g.fillText(l,x+w*.07,y+fh*.52+j*sz*.95))}
+      // frame edge shade
+      g.restore();g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(x,y,w,fh,10):g.rect(x,y,w,fh);g.stroke();
+    }
+    g.restore();
+  };
+  draw(0);g.save();g.beginPath();g.rect(texW,0,extra,TH);g.clip();draw(texW);g.restore();
+  tex=c;pitchW=pitch*stripH/TH;
+}
+// ---------- path ----------
+const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+function docRect(el){const r=el.getBoundingClientRect();return{x:r.left+scrollX,y:r.top+scrollY,w:r.width,h:r.height}}
+function build(){
+  vw=document.documentElement.clientWidth;vh=innerHeight;narrow=vw<=760;
+  dpr=Math.min(devicePixelRatio||1,2);
+  reelC.width=vw*dpr;reelC.height=vh*dpr;reelC.style.height=vh+'px';
+  const sH=narrow?48:76;if(sH!==stripH||!tex){stripH=sH;paintFilm()}
+  intro.style.height=(vh*1.45)+'px';
+  PIN=vh*.9;
+  const W=vw,hr=docRect(hero),sec=id=>{const e=document.getElementById(id);return e?docRect(e):null};
+  const cases=sec('cases'),work=sec('work'),about=sec('about'),lr=docRect(land),er=docRect(endStrip);
+  pageH=document.documentElement.scrollHeight;
+  const e=narrow?-8:-18,E=W-e; // edge anchors: the film runs half off the page edge
+  const P=narrow?[[W*.5,vh*.5],[W*.56,vh*.8],[W*.74,vh*1.25],[W*.97,vh*1.7]]:[[W*.5,vh*.5],[W*.55,vh*.8],[W*.64,vh*1.25],[W*.72,vh*1.75]];
+  // swing through the empty right of the first screen, then across to the left in the gap above Case studies
+  const hy=hr.y,hh=hr.h;
+  if(!narrow)P.push([W*.84,hy+hh*.36],[W*.86,hy+hh*.6],[W*.74,hy+hh*.86]);else P.push([E,hy+hh*.3],[E,hy+hh*.65],[W*.85,hy+hh*.95]);
+  P.push([W*.4,cases.y+40],[W*.1,cases.y+70],[e,cases.y+240]);
+  // down the left edge of Case studies, in and out of the gutter
+  let side=1;const end1=work.y-60;
+  for(let y=cases.y+640;y<end1;y+=620){P.push([side>0?E:e,y]);side=-side}
+  P.push([side>0?W*.8:W*.2,work.y+50],[side>0?E:e,work.y+420]);side=-side;
+  for(let y=work.y+900;y<about.y-80;y+=620){P.push([side>0?E:e,y]);side=-side}
+  P.push([W*.5,about.y+50],[side>0?E:e,about.y+520]);side=-side;
+  const ar=docRect($('.end-after'));
+  P.push([side>0?W*.85:W*.15,ar.y-30],[side>0?E:e,ar.y+ar.h*.5],[side>0?W*.8:W*.2,lr.y+30]);
+  // the turn: in from the side, curling toward the viewer, landing in the contact frame
+  const fromL=side<0;
+  P.push([fromL?W*.2:W*.8,lr.y+lr.h*.1],[W*.5+(fromL?-W*.12:W*.12),lr.y+lr.h*.28],[W*.5,lr.y+lr.h*.46],[W*.5,lr.y+lr.h*.7],[W*.5,er.y+120]);
+  const iLandAnchor=P.length-3;
+  // Catmull-Rom, resample at even steps
+  const xs=[P[0][0]],ys=[P[0][1]];let run=0,qx=P[0][0],qy=P[0][1];const anchorAt=[0];
+  for(let i=0;i<P.length-1;i++){
+    const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
+    const st=Math.max(2,Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])));
+    for(let k=1;k<=st;k++){const t=k/st,t2=t*t,t3=t2*t;
+      const cx=.5*(2*p1[0]+(p2[0]-p0[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(3*p1[0]-p0[0]-3*p2[0]+p3[0])*t3);
+      const cy=.5*(2*p1[1]+(p2[1]-p0[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(3*p1[1]-p0[1]-3*p2[1]+p3[1])*t3);
+      run+=Math.hypot(cx-qx,cy-qy);qx=cx;qy=cy;if(run>=STEP){xs.push(cx);ys.push(cy);run=0;if(k===st&&i+1===iLandAnchor)anchorAt.push(xs.length-1)}}
+  }
+  n=xs.length;px=Float32Array.from(xs);py=Float32Array.from(ys);
+  const iLand=anchorAt[1]||Math.floor(n*.97);
+  // opening out near the can, and growing toward the viewer at the landing
+  const openRun=(narrow?300:560)/STEP;
+  const Gend=Math.min(vw*.78,1000)/stripH;
+  rel=new Float32Array(n);filmAt=new Float32Array(n);kk=new Float32Array(n);
+  const pullRun=(vh*1.5)/STEP;
+  for(let i=0;i<n;i++){
+    const t=Math.min(1,i/openRun);let o=.13+.87*sm(t);
+    const L=sm((i-iLand)/Math.max(1,(n-1-iLand)));o*=1+(Gend-1)*L*L;
+    rel[i]=o;kk[i]=i<pullRun?1-sm(i/pullRun):0;
+    if(i)filmAt[i]=filmAt[i-1]+STEP/o;
+  }
+  draw();
+}
+// ---------- draw ----------
+let sx=new Float32Array(0),sy=new Float32Array(0);
+function draw(){
+  if(!n||!tex)return;
+  const s=scrollY;window.__scrollY=s;
+  const pin=Math.min(s,PIN);
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
+  if(sx.length<n){sx=new Float32Array(n);sy=new Float32Array(n)}
+  // leader length fed out of the canister during the pinned stretch
+  const feed=reduce||s>=PIN?1e9:(.16*vh+(s/PIN)*vh*.82)/STEP;
+  let limit=0;
+  for(let i=0;i<n;i++){
+    sx[i]=px[i];sy[i]=py[i]-s+kk[i]*pin;
+    if(i>feed||sy[i]>vh+stripH*4){limit=i;break}limit=i;
+  }
+  const scale=TH/stripH;
+  const creep=pin*1.0*(1);
+  for(let i=0;i<limit;){
+    const x=sx[i],y=sy[i];
+    if(x<-vw*.5||x>vw*1.5||y<-stripH*14||y>vh+stripH*14){i++;continue}
+    const j=Math.min(limit,i+(rel[i]>2?1:2)),u=Math.max(0,i-2),v=Math.min(limit,j+1);
+    let tx=sx[v]-sx[u],ty=sy[v]-sy[u];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+    const len=Math.hypot(sx[j]-x,sy[j]-y)+1.4;
+    const h=stripH*rel[i];
+    const f=((filmAt[i]-kk[i]*creep)%1e9);
+    let uTex=(((f*scale)%texW)+texW)%texW;
+    const run=Math.max(1,(filmAt[j]-filmAt[i])*scale+ (1.4*scale/ Math.max(.13,rel[i])));
+    ctx.setTransform(dpr*tx,dpr*ty,-dpr*ty,dpr*tx,dpr*x,dpr*y);
+    ctx.drawImage(tex,uTex,0,run,TH,-.7,-h/2,len,h);
+    i=j;
+  }
+  // soft shadow is skipped; now let the film slip behind the page content
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='destination-out';ctx.fillStyle='#000';ctx.shadowColor='#000';ctx.shadowBlur=14;
+  for(const el of masks){const r=el.getBoundingClientRect();if(r.bottom<-20||r.top>vh+20||r.width<4)continue;
+    ctx.shadowOffsetX=0;ctx.beginPath();const p=2;ctx.roundRect?ctx.roundRect(r.left-p,r.top-p,r.width+2*p,r.height+2*p,14):ctx.rect(r.left-p,r.top-p,r.width+2*p,r.height+2*p);ctx.fill()}
+  ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;
+  // canister: spins with the scroll, then leaves
+  const gone=s>PIN+vh*.9;
+  if(gone!==window.__glOff){window.__glOff=gone;glC.style.visibility=gone?'hidden':'visible'}
+  const lift=Math.max(0,s-PIN);glC.style.transform=`translate3d(0,${-lift}px,0)`;
+  hint.style.opacity=Math.max(0,1-s/(vh*.12));
+  document.body.classList.toggle('atstart',s<vh*.14);
+  // landing: the contact strip tilts up to face the viewer
+  const r=endStrip.getBoundingClientRect();const p=Math.max(0,Math.min(1,(vh*.98-r.top)/(vh*.8)));
+  endStrip.style.transform=`perspective(1400px) rotateX(${((1-sm(p))*38).toFixed(2)}deg)`;
+}
+let masks=[];
+function collect(){masks=[...document.querySelectorAll('.hero h1,.hero .eyebrow,.hero .lede,.hero .cta,.hero .facts,#cases .kick,#cases h2,#cases .sub,#cases .dom,#cases .cred,#cases .case,#work .kick,#work h2,#work .sub,#work .tl,#about .about,#about .skills,.end-after')]}
+let raf=0;const tick=()=>{raf=0;draw()};
+addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(tick)},{passive:true});
+let rt;const rebuild=()=>{clearTimeout(rt);rt=setTimeout(()=>{collect();build()},120)};
+addEventListener('resize',rebuild);addEventListener('load',rebuild);
+if(window.ResizeObserver)new ResizeObserver(rebuild).observe(document.body);
+portrait.onload=()=>{if(tex)paintFilm();draw()};
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{paintFilm();draw()});
+collect();build();
+})();
