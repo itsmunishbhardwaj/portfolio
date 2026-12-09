@@ -7,12 +7,12 @@
 <meta name="description" content="Forward-deployed AI engineer. Nearly seven years shipping and testing ML platforms for banks. Claude Certified Architect, January 2027.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Caveat:wght@500;700&family=Homemade+Apple&family=Bebas+Neue&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Instrument+Serif:ital@0;1&family=Caveat:wght@500;700&family=Homemade+Apple&family=Bebas+Neue&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#ffffff;--ink:#1d1d1f;--mut:#58585d;--line:#d2d2d7;--card:#ffffff;--acc:#d97757;--acc2:#1d1d1f;--dark:#1d1d1f;--cl:#d97757;--cl2:#b9562f}
+:root{--bg:#faf8f6;--ink:#1d1d1f;--mut:#6e6e73;--line:#d2d2d7;--card:#ffffff;--acc:#d97757;--acc2:#1d1d1f;--dark:#1d1d1f;--cl:#d97757;--cl2:#b9562f}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:#e4e4e2 url(assets/vellum-mist.jpg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.47 Inter,system-ui,sans-serif;letter-spacing:-.022em;font-variation-settings:'opsz' 14;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400}
 .hand{font-family:Caveat,cursive;font-weight:700}
@@ -34,9 +34,9 @@ a{color:inherit}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;background:#d97757;color:#fff;padding:9px 16px 9px 10px;border-radius:999px;font-size:14px;text-decoration:none;box-shadow:0 12px 30px -14px rgba(193,90,56,.6)}
 .eyebrow svg{width:22px;height:22px}
 .eyebrow b{color:#fff;font-weight:600}.eyebrow svg g{fill:#fbeadb}
-h1{font-size:clamp(42px,5.4vw,76px);line-height:1;letter-spacing:-.025em;margin:26px 0 22px;font-weight:600}
+h1{font-size:clamp(42px,5.4vw,76px);line-height:1.05;letter-spacing:-.028em;margin:26px 0 22px;font-weight:600;font-variation-settings:'opsz' 32}
 h1 em{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic;background:linear-gradient(180deg,#8e8e93,#3a3a3c);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lede{font-size:19px;color:var(--mut);max-width:520px;margin:0 0 30px}
+.lede{font-size:19px;line-height:1.42;letter-spacing:0;color:var(--mut);max-width:520px;margin:0 0 30px}
 .lede strong{color:var(--ink);font-weight:600}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--ink);transition:.2s}
@@ -51,9 +51,9 @@ h1 em{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic;bac
 /* sections */
 section{padding:120px 0 40px;position:relative}
 .kick{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#86868b;font-weight:600}
-h2{font-size:clamp(34px,4.6vw,60px);line-height:1.04;letter-spacing:-.02em;margin:12px 0 16px;font-weight:600}
+h2{font-size:clamp(34px,4.6vw,60px);line-height:1.06;letter-spacing:-.024em;margin:12px 0 16px;font-weight:600;font-variation-settings:'opsz' 32}
 h2 em{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic}
-.sub{color:var(--mut);max-width:640px;font-size:18px;margin:0 0 44px}
+.sub{color:var(--mut);max-width:640px;font-size:18px;line-height:1.42;letter-spacing:0;margin:0 0 44px}
 /* cert */
 .cert{background:#fff;color:var(--ink);border-radius:32px;padding:64px;position:relative;overflow:hidden;border:1.5px solid #f0c4b0;box-shadow:0 40px 80px -50px rgba(217,119,87,.55)}
 .cert:before{content:"";position:absolute;right:-140px;top:-180px;width:560px;height:560px;background:radial-gradient(circle,rgba(217,119,87,.28),transparent 65%)}
@@ -119,7 +119,7 @@ h2 em{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic}
 .contact .btn.p{background:#fff;color:#1d1d1f;border-color:#fff}.contact .btn.p:hover{background:#d2d2d7;border-color:#d2d2d7}.contact .btn.s{border-color:#8e8e93;color:#fff}.contact .btn.s:hover{background:#fff;color:#1d1d1f}.contact p{color:#d2d2d7}.contact h2 em{color:#c7c7cc}
 .contact .stack{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.rv{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.rv{opacity:0;transform:translateY(30px);transition:opacity .9s cubic-bezier(.16,.84,.44,1),transform .9s cubic-bezier(.16,.84,.44,1)}
 .rv.in{opacity:1;transform:none}
 @media(max-width:960px){
  .open{display:none}
@@ -294,6 +294,14 @@ main,.wrap,.land,.end-after{position:relative;z-index:2}
 header.top{transition:opacity .3s}
 body.atstart header.top{opacity:0;pointer-events:none}
 .hero{min-height:100vh;padding-top:120px}
+/* Apple-inspired pass: flat white, SF-metric type, quiet motion */
+header.top{transition:opacity .3s ease,padding .4s cubic-bezier(.16,.84,.44,1)}
+header.top::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s ease;background:rgba(250,248,246,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 1px 0 rgba(0,0,0,.06)}
+body.scrolled header.top{inset:0 0 auto 0;padding:6px 0}
+body.scrolled header.top::before{opacity:1}
+.rv.soft{transform:translateY(30px) scale(.985)}
+.rv.soft.in{transform:none}
+@media(prefers-reduced-motion:reduce){header.top{transition:none}header.top::before{transition:none}.rv.soft{transform:none}}
 </style>
 </head>
 <body>
@@ -325,7 +333,7 @@ body.atstart header.top{opacity:0;pointer-events:none}
 <section id="cases" style="padding-top:60px">
  <span class="kick rv">Case studies</span><h2 class="rv">Problems I've solved. <em>And how I know.</em></h2>
  <p class="sub rv">Real work, told plainly. I only use numbers I can back up, and customer detail stays general.</p>
- <div class="dom rv">
+ <div class="dom rv soft">
   <div><b>Agents that act</b>Becoming's coach agent works through tools over a person's goals and logs, and everything it does goes through a per-user API.</div>
   <div><b>Testing AI work</b>Some steps always give the same answer and some don't. I test each kind differently, and I measure the ones that need judgment.</div>
   <div><b>Claude Code and skills</b>Fixes that lived in one person's head became runbooks, a debugging guide and a Claude skill the whole team uses.</div>
@@ -333,32 +341,32 @@ body.atstart header.top{opacity:0;pointer-events:none}
  </div>
  <p class="cred rv"><b>Credential:</b> Claude Certified Architect, Foundations. Exam January 2027, not yet earned.</p>
  <div class="cs">
-  <div class="case rv" id="yaadein"><span class="tag">Built with a team of four</span><h3>How do you know an AI interviewer works?</h3>
+  <div class="case rv soft" id="yaadein"><span class="tag">Built with a team of four</span><h3>How do you know an AI interviewer works?</h3>
    <dl><dt>The problem</dt><dd>Yaadein helps you ask someone you love better questions, each one written from their last answer. Early testers stopped after one or two of its four questions, and "it feels good" is not a measurement.</dd>
    <dt>What I did</dt><dd>Built how we measure it: 11 KPIs, 50 golden examples scored on 7 checks, with two evaluators scoring blind. Built the testing app behind 61 two-person conversations with 39 people. Ran 12 redesign rounds, cutting the steps to start from 6 to 3 and adding voice answers and an English or Hindi choice. Said no, twice, to new features nobody had asked for in testing. Directed the demo video.</dd>
    <dt>The result</dt><dd>30 of 41 sessions (73%) reached all four questions. In 21 of 27 conversations with full surveys, people said they shared something new, and two blind evaluators who listened to every recording called it the same way in all 27.</dd></dl>
    <p class="ev">Public: <a href="https://story.yaadeinmemories.com" target="_blank" rel="noopener">the full case study</a>. Team of four, 100xEngineers capstone, October 2026.</p></div>
-  <div class="case rv"><span class="tag">TD Bank</span><h3>The connector that was the last hurdle to a contract</h3>
+  <div class="case rv soft"><span class="tag">TD Bank</span><h3>The connector that was the last hurdle to a contract</h3>
    <dl><dt>The problem</dt><dd>One Delta Lake data connector had to work on the bank's own data before they would sign. Loads kept failing on nested columns.</dd>
    <dt>What I did</dt><dd>I worked on this with a teammate. I helped develop the connector and I tested it. I worked with the bank's engineers from the first prototype, including a 10 GB run live on a call with them. When loads failed on nested columns, we built a workaround through the Databricks SQL warehouse instead of asking the bank to reshape its data. It became a product fix.</dd>
    <dt>The result</dt><dd>It cleared the last hurdle to a multi-year contract.</dd></dl>
    <p class="ev">Customer work, so no screenshots or deal details.</p></div>
-  <div class="case rv"><span class="tag">Banking clients</span><h3>Rebuild the customer's world before you fix anything</h3>
+  <div class="case rv soft"><span class="tag">Banking clients</span><h3>Rebuild the customer's world before you fix anything</h3>
    <dl><dt>The problem</dt><dd>Banks reported issues we could not reproduce in our own lab, because their sign-in, data and locked-down networks look nothing like ours.</dd>
    <dt>What I did</dt><dd>Built a copy of one bank's deployment, including its identity setup, and kept it running for 15 months. I reproduced each issue there and tested the fix there first. I used the same approach for other banks.</dd>
    <dt>The result</dt><dd>Problems were reproduced and fixed on our side before the customer saw a change.</dd></dl>
    <p class="ev">Customer work, so no screenshots.</p></div>
-  <div class="case rv"><span class="tag">H2O.ai</span><h3>Map before you automate</h3>
+  <div class="case rv soft"><span class="tag">H2O.ai</span><h3>Map before you automate</h3>
    <dl><dt>The problem</dt><dd>AI products are hard to test. Some steps always give the same answer, some depend on model judgment, and some need a person.</dd>
    <dt>What I did</dt><dd>Sorted every step into those three kinds: hard pass or fail checks, evaluation sets for the model's judgment, and human-owned steps. Then built a release gate of about 1,600 tests across every app, data connector and bank sign-in method.</dd>
    <dt>The result</dt><dd>No release reaches a customer without passing the gate.</dd></dl>
    <p class="ev">Internal tooling, so no public link.</p></div>
-  <div class="case rv" id="becoming"><span class="tag">Personal project</span><h3>Becoming: an app about who you're becoming</h3>
+  <div class="case rv soft" id="becoming"><span class="tag">Personal project</span><h3>Becoming: an app about who you're becoming</h3>
    <dl><dt>The problem</dt><dd>Calendars, habit trackers and to-do apps track time and tasks. None of them ask whether your days are making you who you meant to be.</dd>
    <dt>What I did</dt><dd>Built a life planner organised by purpose, not time: a year-as-history view that zooms to month, week and day, a goal ladder from vision down to daily levers, a plan-versus-actual day, a weekly review, and a log of evidence for and against the person you're building. Carter, a coach agent, works through tools over your goals and logs, with Telegram and in-app chat, and Google Calendar syncs both ways. Every user's data is locked to them in the database.</dd>
    <dt>The result</dt><dd>It works and I use it myself. It has no other users yet, so I am not claiming usage. Goal lifecycle, habits and AI weekly review are planned, not built.</dd></dl>
    <p class="ev">Public: <a href="https://becoming-virid.vercel.app" target="_blank" rel="noopener">the live app</a> and <a href="https://github.com/itsmunishbhardwaj/becoming" target="_blank" rel="noopener">the code</a>.</p></div>
-  <div class="case rv"><span class="tag">Security and compliance</span><h3>Earning security trust at banks and in government</h3>
+  <div class="case rv soft"><span class="tag">Security and compliance</span><h3>Earning security trust at banks and in government</h3>
    <dl><dt>The problem</dt><dd>Banks and federal customers will not run software in their own environments unless it meets their security standards.</dd>
    <dt>What I did</dt><dd>Built deployments to banks' security standards, with no stored passwords and a sealed private cluster. Kept FedRAMP environments release-ready. A connector passed Snowflake's security review the first time.</dd>
    <dt>The result</dt><dd>FedRAMP readiness was essential to a US federal deal. The Snowflake review took 2 to 3 months instead of 5.</dd></dl>
@@ -482,6 +490,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 document.querySelectorAll('#weap').forEach(el=>io.observe(el));
 function count(el){const n=+el.dataset.n,p=el.dataset.plus?'+':'';if(reduce){el.textContent=n.toLocaleString()+p;return}let t0=null;const d=1100;(function f(t){t0=t0||t;const k=Math.min(1,(t-t0)/d),v=Math.round(n*(1-Math.pow(1-k,3)));el.textContent=v.toLocaleString()+(k==1?p:'');if(k<1)requestAnimationFrame(f)})(performance.now())}
+addEventListener('scroll',()=>{document.body.classList.toggle('scrolled',scrollY>40)},{passive:true});
 const links=[...document.querySelectorAll('#pill a')];
 const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
 addEventListener('scroll',()=>{let c=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)c=i});links.forEach((a,i)=>a.classList.toggle('on',i==c))},{passive:true});
