@@ -10,44 +10,76 @@ const STEP=4;
 let vw=0,vh=0,dpr=1,stripH=76,PIN=0,narrow=false;
 let px,py,rel,filmAt,kk,n=0,pageH=0;
 // ---------- film texture ----------
-const TH=512;let tex=null,texW=1,pitchT=1,pitchW=1;
+/* Frames live in a bounded pool of small per-frame canvases instead of one strip canvas of
+   PITCH*N px. The old strip hit the iOS Safari canvas cap at ~15 frames (7,680px wide at 8
+   frames already) and cost ~100 MB at 63; each frame canvas here is PITCH x TH, well inside
+   every cap, and only the frames on screen are ever held. */
+const TH=512,PITCH=Math.round(TH*1.5),CAP_MIN=12,CAP_MAX=32;
+let texW=PITCH,pitchT=PITCH,pitchW=1,N=0,cap=CAP_MIN;
 const portrait=new Image();portrait.src='assets/munish-portrait.jpg';
 const FR=[{t:'photo'},{t:'c',bg:'#d97757',k:'H2O.AI',b:'Senior Engineer, QA',fg:'#101010'},{t:'c',bg:'#101010',k:'SINCE 2020',b:'7 years',fg:'#f6d9c8'},
  {t:'c',bg:'#f6d9c8',k:'BANKS',b:'TD Bank, CBA',fg:'#101010'},{t:'c',bg:'#d97757',k:'AGENTS',b:'Tested before they ship',fg:'#101010'},{t:'c',bg:'#101010',k:'CLOUDS',b:'AWS Azure GCP',fg:'#f6d9c8'},
  {t:'c',bg:'#f6d9c8',k:'BECOMING',b:'A life planner',fg:'#101010'},{t:'c',bg:'#d97757',k:'CLAUDE',b:'Certified Architect',fg:'#101010'}];
+const cache=new Map();let stamp=0;
+function paintFrame(i){
+  const pitch=PITCH,c=document.createElement('canvas');c.width=pitch;c.height=TH;const g=c.getContext('2d');
+  const f=FR[i];
+  const b=g.createLinearGradient(0,0,0,TH);b.addColorStop(0,'#1d1712');b.addColorStop(.5,'#120e0b');b.addColorStop(1,'#1d1712');
+  g.fillStyle=b;g.fillRect(0,0,pitch,TH);
+  // sprocket holes, both edges
+  const hp=pitch/8,hw=hp*.45,hh=TH*.047;g.fillStyle='#e9e2d6';
+  for(let x=hp*.25;x<pitch;x+=hp){[TH*.016,TH-TH*.016-hh].forEach(y=>{g.beginPath();g.roundRect?g.roundRect(x,y,hw,hh,hh*.28):g.rect(x,y,hw,hh);g.fill()})}
+  // edge print
+  g.fillStyle='rgba(217,137,63,.8)';g.font='600 '+TH*.036+'px Inter,sans-serif';g.textBaseline='middle';
+  g.fillText('MUNISH 400  \u25B8 '+(i+11)+'A',pitch*.08,TH*.058);g.fillText('SAFETY FILM',pitch*.08,TH*.942);
+  // 16:9 frame window at the full strip width, centred; no second crop of his own 16:9 crop
+  const x=8,w=pitch-16,fh=Math.round(w*9/16),y=Math.round((TH-fh)/2);
+  g.save();g.beginPath();g.roundRect?g.roundRect(x,y,w,fh,10):g.rect(x,y,w,fh);g.clip();
+  if(f.t==='photo'){g.fillStyle='#2a1d17';g.fillRect(x,y,w,fh);
+    if(portrait.complete&&portrait.naturalWidth){const ar=portrait.naturalWidth/portrait.naturalHeight;let sw=w,sh=w/ar;if(sh<fh){sh=fh;sw=fh*ar}g.drawImage(portrait,x+(w-sw)/2,y+(fh-sh)*.5,sw,sh)}}
+  else{g.fillStyle=f.bg;g.fillRect(x,y,w,fh);g.fillStyle=f.fg;
+    g.globalAlpha=.7;g.font='600 '+fh*.1+'px Inter,sans-serif';g.textBaseline='alphabetic';g.fillText(f.k,x+w*.07,y+fh*.26);g.globalAlpha=1;
+    let sz=fh*.24;g.font='italic 400 '+sz+'px "Instrument Serif",serif';
+    const words=f.b.split(' ');let lines=[],cur='';
+    for(const wd of words){const t=cur?cur+' '+wd:wd;if(g.measureText(t).width>w*.86&&cur){lines.push(cur);cur=wd}else cur=t}lines.push(cur);
+    lines.forEach((l,j)=>g.fillText(l,x+w*.07,y+fh*.52+j*sz*.95))}
+  // frame edge shade
+  g.restore();g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(x,y,w,fh,10):g.rect(x,y,w,fh);g.stroke();
+  return c;
+}
+function frameTex(i){
+  const hit=cache.get(i);if(hit){hit.t=++stamp;return hit.c}
+  const c=paintFrame(i);cache.set(i,{c,t:++stamp});
+  while(cache.size>cap){let oi=-1,ot=Infinity;for(const [k,v] of cache)if(v.t<ot){ot=v.t;oi=k}if(oi<0)break;cache.delete(oi)}
+  return c;
+}
+// draw a run of strip texture px [u0,u0+run) into a local rect, hopping frame canvases at each boundary
+function blit(u0,run,dx,dy,len,h){
+  const k=len/run;let done=0;
+  while(done<run-.001){
+    const u=((u0+done)%texW+texW)%texW,fi=Math.floor(u/PITCH),local=u-fi*PITCH;
+    const sw=Math.min(run-done,PITCH-local),c=frameTex(fi%N);
+    ctx.drawImage(c,local,0,sw,TH,dx+done*k,dy,sw*k,h);
+    done+=sw;
+  }
+}
 function paintFilm(){
-  const N=FR.length,pitch=Math.round(TH*1.5);pitchT=pitch;texW=pitch*N;
-  const extra=Math.round(TH*3);
-  const c=document.createElement('canvas');c.width=texW+extra;c.height=TH;const g=c.getContext('2d');
-  const draw=(ox)=>{
-    g.save();g.translate(ox,0);
-    const b=g.createLinearGradient(0,0,0,TH);b.addColorStop(0,'#1d1712');b.addColorStop(.5,'#120e0b');b.addColorStop(1,'#1d1712');
-    g.fillStyle=b;g.fillRect(0,0,texW,TH);
-    // sprocket holes, both edges
-    const hp=pitch/8,hw=hp*.5,hh=TH*.075;g.fillStyle='#e9e2d6';
-    for(let x=hp*.25;x<texW;x+=hp){[TH*.045,TH-TH*.045-hh].forEach(y=>{g.beginPath();g.roundRect?g.roundRect(x,y,hw,hh,hh*.28):g.rect(x,y,hw,hh);g.fill()})}
-    // edge print
-    g.fillStyle='rgba(217,137,63,.8)';g.font='600 '+TH*.045+'px Inter,sans-serif';g.textBaseline='middle';
-    for(let i=0;i<N;i++){g.fillText('MUNISH 400  \u25B8 '+(i+11)+'A',i*pitch+pitch*.08,TH*.165);g.fillText('SAFETY FILM',i*pitch+pitch*.08,TH*.835)}
-    const m=TH*.2,fh=TH-m*2;
-    for(let i=0;i<N;i++){
-      const f=FR[i],x=i*pitch+8,w=pitch-16,y=m;
-      g.save();g.beginPath();g.roundRect?g.roundRect(x,y,w,fh,10):g.rect(x,y,w,fh);g.clip();
-      if(f.t==='photo'){g.fillStyle='#2a1d17';g.fillRect(x,y,w,fh);
-        if(portrait.complete&&portrait.naturalWidth){const ar=portrait.naturalWidth/portrait.naturalHeight;let sw=w,sh=w/ar;if(sh<fh){sh=fh;sw=fh*ar}g.drawImage(portrait,x+(w-sw)/2,y+(fh-sh)*.25,sw,sh)}}
-      else{g.fillStyle=f.bg;g.fillRect(x,y,w,fh);g.fillStyle=f.fg;
-        g.globalAlpha=.7;g.font='600 '+fh*.1+'px Inter,sans-serif';g.textBaseline='alphabetic';g.fillText(f.k,x+w*.07,y+fh*.26);g.globalAlpha=1;
-        let sz=fh*.24;g.font='italic 400 '+sz+'px "Instrument Serif",serif';
-        const words=f.b.split(' ');let lines=[],cur='';
-        for(const wd of words){const t=cur?cur+' '+wd:wd;if(g.measureText(t).width>w*.86&&cur){lines.push(cur);cur=wd}else cur=t}lines.push(cur);
-        lines.forEach((l,j)=>g.fillText(l,x+w*.07,y+fh*.52+j*sz*.95))}
-      // frame edge shade
-      g.restore();g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(x,y,w,fh,10):g.rect(x,y,w,fh);g.stroke();
+  N=FR.length;texW=PITCH*N;pitchW=PITCH*stripH/TH;
+  cap=Math.min(Math.max(CAP_MIN,cap),Math.max(1,Math.min(CAP_MAX,N)));
+  cache.clear();
+}
+// how many frames the strip can show at once, over the whole scroll, so the pool is big enough to never thrash
+function frameBudget(){
+  const scale=TH/stripH;let best=0;const pad=stripH*2;
+  for(let s=0;s<=pageH;s+=Math.max(1,vh*.5)){
+    const pin=Math.min(s,PIN);let lo=1e9,hi=-1e9;
+    for(let i=0;i<n;i++){
+      const y=py[i]-s+kk[i]*pin;
+      if(y>-pad&&y<vh+pad){const t=filmAt[i];if(t<lo)lo=t;if(t>hi)hi=t}
     }
-    g.restore();
-  };
-  draw(0);g.save();g.beginPath();g.rect(texW,0,extra,TH);g.clip();draw(texW);g.restore();
-  tex=c;pitchW=pitch*stripH/TH;
+    if(hi>lo){const span=(hi-lo)*scale/PITCH+2;if(span>best)best=span}
+  }
+  return best;
 }
 // ---------- path ----------
 const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
@@ -56,7 +88,7 @@ function build(){
   vw=document.documentElement.clientWidth;vh=innerHeight;narrow=vw<=760;
   dpr=Math.min(devicePixelRatio||1,2);
   reelC.width=vw*dpr;reelC.height=vh*dpr;reelC.style.height=vh+'px';
-  const mo=window.__mouth;const sH=mo?Math.round(Math.max(40,mo.h)):(narrow?48:76);if(sH!==stripH||!tex){stripH=sH;paintFilm()}
+  const mo=window.__mouth;const sH=mo?Math.round(Math.max(40,mo.h)):(narrow?48:76);stripH=sH;if(!N)paintFilm();else pitchW=PITCH*stripH/TH;
   intro.style.height=(vh*1.45)+'px';
   PIN=vh*.9;
   const W=vw,hr=docRect(hero),sec=id=>{const e=document.getElementById(id);return e?docRect(e):null};
@@ -110,12 +142,15 @@ function build(){
     rel[i]=o;kk[i]=i<pullRun?1-sm(i/pullRun):0;
     if(i)filmAt[i]=filmAt[i-1]+STEP/o;
   }
+  const need=frameBudget();
+  cap=Math.min(N,CAP_MAX,Math.max(CAP_MIN,Math.ceil(need)+2));
+  window.__film={get n(){return N},get cap(){return cap},get held(){return cache.size},get bytes(){return cap*PITCH*TH*4},get texW(){return texW},get travel(){return filmAt[n-1]*(TH/stripH)/PITCH},get span(){return window.__span||0},get fh(){return Math.round((PITCH-16)*9/16)},get fw(){return PITCH-16}};
   draw();
 }
 // ---------- draw ----------
 let sx=new Float32Array(0),sy=new Float32Array(0);
 function draw(){
-  if(!n||!tex)return;
+  if(!n||!N)return;
   const s=scrollY;window.__scrollY=s;
   const pin=Math.min(s,PIN);window.__pinS=pin;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
@@ -128,7 +163,7 @@ function draw(){
     if(i>feed||sy[i]>vh+stripH*4){limit=i;break}limit=i;
   }
   const scale=TH/stripH;
-  const creep=pin*1.0*(1);let flip=false;
+  const creep=pin*1.0*(1);let flip=false;let uLo=1e9,uHi=-1e9;
   for(let i=0;i<limit;){
     const x=sx[i],y=sy[i];
     if(x<-vw*.5||x>vw*1.5||y<-stripH*14||y>vh+stripH*14){i++;continue}
@@ -144,14 +179,17 @@ function draw(){
       const x0=x+(sx[j]-x)*a0,y0=y+(sy[j]-y)*a0;
       const h=hA+(hB-hA)*(a0+a1)/2,len=len0/sub+1.4;
       const fa=(f+(f2-f)*a0)*scale,run=Math.max(1,(f2-f)*scale/sub+1.4*scale/Math.max(.13,rel[i]));
+      if(y0>-h&&y0<vh+h&&x0>-vw*.25&&x0<vw*1.25){if(fa<uLo)uLo=fa;if(fa+run>uHi)uHi=fa+run}
       if(!flip){const uTex=((fa%texW)+texW)%texW;
-        ctx.setTransform(dpr*tx,dpr*ty,-dpr*ty,dpr*tx,dpr*x0,dpr*y0);ctx.drawImage(tex,uTex,0,run,TH,-.7,-h/2,len,h)}
+        ctx.setTransform(dpr*tx,dpr*ty,-dpr*ty,dpr*tx,dpr*x0,dpr*y0);blit(uTex,run,-.7,-h/2,len,h)}
       else{const uTex=(((-fa-run)%texW)+texW)%texW;
         const ox=x0+(len-.7)*tx,oy=y0+(len-.7)*ty;
-        ctx.setTransform(-dpr*tx,-dpr*ty,dpr*ty,-dpr*tx,dpr*ox,dpr*oy);ctx.drawImage(tex,uTex,0,run,TH,0,-h/2,len,h)}
+        ctx.setTransform(-dpr*tx,-dpr*ty,dpr*ty,-dpr*tx,dpr*ox,dpr*oy);blit(uTex,run,0,-h/2,len,h)}
     }
     i=j;
   }
+  // widen the pool if this view ever needs more frames at once than it holds
+  if(uHi>uLo){const span=(uHi-uLo)/PITCH+2;window.__span=Math.max(window.__span||0,span);if(span>cap&&cap<N)cap=Math.min(N,CAP_MAX,Math.ceil(span*1.2))}
   // soft shadow is skipped; now let the film slip behind the page content
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='destination-out';ctx.fillStyle='#000';ctx.shadowColor='#000';ctx.shadowBlur=14;
   for(const el of masks){const r=el.getBoundingClientRect();if(r.bottom<-20||r.top>vh+20||r.width<4)continue;
@@ -174,8 +212,8 @@ addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(tick)},{passive
 let rt;const rebuild=()=>{clearTimeout(rt);rt=setTimeout(()=>{collect();build()},120)};
 addEventListener('resize',rebuild);addEventListener('load',rebuild);
 if(window.ResizeObserver)new ResizeObserver(rebuild).observe(document.body);
-portrait.onload=()=>{if(tex)paintFilm();draw()};
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{paintFilm();draw()});
+portrait.onload=()=>{cache.clear();draw()};
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{cache.clear();draw()});
 addEventListener('mouthready',rebuild);
 collect();build();
 })();
