@@ -1,0 +1,18 @@
+# Film strip originals
+
+The photos Munish sent for the film strip on the home page, full size and uncropped, in the order
+they appear on the strip.
+
+- `NN-<original filename>.jpg` — `NN` is the strip frame, so `01-IMG_6486.jpg` is the first photo
+  the film carries and `55-IMG_6893.jpg` is the last one.
+- The strip does not use these files. It uses 16:9 crops at `assets/film/NN.webp` (640x360,
+  centre-cropped), which are derived from these originals. Keep both: these are the keepers, the
+  crops are the build assets.
+- All metadata was stripped before committing (EXIF, GPS, camera model, capture time) because this
+  repository is public. Pixel data is untouched: these are the same images, minus the metadata.
+- 55 photos, one short of the 56 he promised. If the last one arrives it becomes
+  `56-<filename>.jpg` here plus `assets/film/56.webp` and one entry in `FILM_PHOTOS` in
+  `js/reel.js`.
+- Source: the two photo messages he sent on 13 December 2026. The first had 32 different photos;
+  the second had 32 attachments of which 24 were different, and one of those 24 was already the
+  last photo of the first send, so 23 were new.
