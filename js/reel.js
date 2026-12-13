@@ -24,10 +24,14 @@ let texW=PITCH,pitchT=PITCH,pitchW=1,N=0,cap=CAP_MIN;
    Behind 01-32, in order: IMG_6486 IMG_6491 IMG_6558 IMG_6562 IMG_6568 IMG_6560 IMG_6575 IMG_6576
    IMG_6577 IMG_6581 IMG_6590 IMG_6626 IMG_6629 IMG_6634 IMG_6635 IMG_6661 IMG_6662 IMG_6664
    IMG_6665 IMG_6668 IMG_6671 IMG_6572 IMG_6675 IMG_6681 IMG_6684 IMG_6685 IMG_6687 IMG_6711
-   IMG_6712 IMG_6747 IMG_6719 IMG_6749 */
+   IMG_6712 IMG_6747 IMG_6719 IMG_6749
+   Behind 33-55, in order: IMG_6750 IMG_6758 IMG_6759 IMG_6760 IMG_6766 IMG_6786 IMG_6787 IMG_6793
+   IMG_6795 IMG_6798 IMG_6799 IMG_6800 IMG_6823 IMG_6828 IMG_6832 IMG_6834 IMG_6880 IMG_6889
+   IMG_6757 IMG_6891 IMG_6894 IMG_6895 IMG_6893 (he re-sent IMG_6749 first; that one was already 32) */
 const PHOTO_SLOTS=56,CARD_EVERY=8;
 const FILM_PHOTOS=['01','02','03','04','05','06','07','08','09','10','11','12','13','14','15','16',
- '17','18','19','20','21','22','23','24','25','26','27','28','29','30','31','32'].map(id=>'assets/film/'+id+'.webp');
+ '17','18','19','20','21','22','23','24','25','26','27','28','29','30','31','32','33','34','35','36',
+ '37','38','39','40','41','42','43','44','45','46','47','48','49','50','51','52','53','54','55'].map(id=>'assets/film/'+id+'.webp');
 const CARDS=[{t:'c',bg:'#d97757',k:'H2O.AI',b:'Senior Engineer, QA',fg:'#101010'},{t:'c',bg:'#101010',k:'SINCE 2020',b:'7 years',fg:'#f6d9c8'},
  {t:'c',bg:'#f6d9c8',k:'BANKS',b:'TD Bank, CBA',fg:'#101010'},{t:'c',bg:'#d97757',k:'AGENTS',b:'Tested before they ship',fg:'#101010'},{t:'c',bg:'#101010',k:'CLOUDS',b:'AWS Azure GCP',fg:'#f6d9c8'},
  {t:'c',bg:'#f6d9c8',k:'BECOMING',b:'A life planner',fg:'#101010'},{t:'c',bg:'#d97757',k:'CLAUDE',b:'Certified Architect',fg:'#101010'}];
