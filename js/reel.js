@@ -14,13 +14,53 @@ let px,py,rel,filmAt,kk,n=0,pageH=0;
    PITCH*N px. The old strip hit the iOS Safari canvas cap at ~15 frames (7,680px wide at 8
    frames already) and cost ~100 MB at 63; each frame canvas here is PITCH x TH, well inside
    every cap, and only the frames on screen are ever held. */
-const TH=512,PITCH=Math.round(TH*1.5),CAP_MIN=12,CAP_MAX=32;
+const TH=384,PITCH=Math.round(TH*1.5),CAP_MIN=12,CAP_MAX=64;
 let texW=PITCH,pitchT=PITCH,pitchW=1,N=0,cap=CAP_MIN;
-const portrait=new Image();portrait.src='assets/munish-portrait.jpg';
-const FR=[{t:'photo'},{t:'c',bg:'#d97757',k:'H2O.AI',b:'Senior Engineer, QA',fg:'#101010'},{t:'c',bg:'#101010',k:'SINCE 2020',b:'7 years',fg:'#f6d9c8'},
+/* ---------- what is on the strip ----------
+   His photos, with the title cards between blocks of them. PHOTO_SLOTS is the full set he promised
+   (56); FILM_PHOTOS is what has arrived so far, in his order, and only that list drives the strip.
+   To add the rest: drop 33.webp ... 56.webp into assets/film/ and append their names here. Frame
+   count, card placement and the texture pool all follow from the list.
+   Behind 01-32, in order: IMG_6486 IMG_6491 IMG_6558 IMG_6562 IMG_6568 IMG_6560 IMG_6575 IMG_6576
+   IMG_6577 IMG_6581 IMG_6590 IMG_6626 IMG_6629 IMG_6634 IMG_6635 IMG_6661 IMG_6662 IMG_6664
+   IMG_6665 IMG_6668 IMG_6671 IMG_6572 IMG_6675 IMG_6681 IMG_6684 IMG_6685 IMG_6687 IMG_6711
+   IMG_6712 IMG_6747 IMG_6719 IMG_6749 */
+const PHOTO_SLOTS=56,CARD_EVERY=8;
+const FILM_PHOTOS=['01','02','03','04','05','06','07','08','09','10','11','12','13','14','15','16',
+ '17','18','19','20','21','22','23','24','25','26','27','28','29','30','31','32'].map(id=>'assets/film/'+id+'.webp');
+const CARDS=[{t:'c',bg:'#d97757',k:'H2O.AI',b:'Senior Engineer, QA',fg:'#101010'},{t:'c',bg:'#101010',k:'SINCE 2020',b:'7 years',fg:'#f6d9c8'},
  {t:'c',bg:'#f6d9c8',k:'BANKS',b:'TD Bank, CBA',fg:'#101010'},{t:'c',bg:'#d97757',k:'AGENTS',b:'Tested before they ship',fg:'#101010'},{t:'c',bg:'#101010',k:'CLOUDS',b:'AWS Azure GCP',fg:'#f6d9c8'},
  {t:'c',bg:'#f6d9c8',k:'BECOMING',b:'A life planner',fg:'#101010'},{t:'c',bg:'#d97757',k:'CLAUDE',b:'Certified Architect',fg:'#101010'}];
+const FR=[];
+/* The strip lands on one frame at full size above the contact box, cropped to a slice of itself.
+   A photo slice can be a blank bit of wall, so a title card goes in that frame instead: colour and
+   a line at the moment the film arrives. Which frame that is depends on the layout, so it is
+   passed in here once the path is known. */
+function buildFrames(landAt){
+  FR.length=0;FR.push({t:'photo',src:'assets/munish-portrait.jpg'});
+  let ci=0,pc=0;for(const src of FILM_PHOTOS){FR.push({t:'photo',src});if(++pc%CARD_EVERY===0&&ci<CARDS.length)FR.push(CARDS[ci++])}
+  if(landAt>=0&&FR[landAt]&&FR[landAt].t!=='c'){
+    let best=FR.findIndex(f=>f.t==='c'&&f.k==='AGENTS');
+    if(best<0)best=FR.map(f=>f.t).lastIndexOf('c');
+    if(best>=0){const t=FR[best];FR[best]=FR[landAt];FR[landAt]=t}
+  }
+  N=FR.length;
+}
+buildFrames(-1);
 const cache=new Map();let stamp=0;
+/* Photos load on demand: only the frames around the run on screen are held decoded, so the strip can
+   carry 56 of them without keeping 56 bitmaps in memory. */
+const IMG_KEEP=20,PRE=12,imgs=new Map(),loading=new Set();let istamp=0;
+function photo(src){
+  const e=imgs.get(src);if(e){e.t=++istamp;return e.ok?e.img:null}
+  if(!loading.has(src)){loading.add(src);const im=new Image();im.decoding='async';
+    im.onload=()=>{loading.delete(src);imgs.set(src,{img:im,ok:true,t:++istamp});invalidate(src);draw()};
+    im.onerror=()=>{loading.delete(src);imgs.set(src,{img:null,ok:false,t:++istamp})};
+    im.src=src}
+  return null;
+}
+function invalidate(src){for(const k of [...cache.keys()])if(FR[k]&&FR[k].src===src)cache.delete(k)}
+function trimImgs(){while(imgs.size>IMG_KEEP){let victim=null,ot=Infinity;for(const [s,v] of imgs)if(v.t<ot){ot=v.t;victim=s}if(victim===null)break;imgs.delete(victim)}}
 function paintFrame(i){
   const pitch=PITCH,c=document.createElement('canvas');c.width=pitch;c.height=TH;const g=c.getContext('2d');
   const f=FR[i];
@@ -36,7 +76,8 @@ function paintFrame(i){
   const x=8,w=pitch-16,fh=Math.round(w*9/16),y=Math.round((TH-fh)/2);
   g.save();g.beginPath();g.roundRect?g.roundRect(x,y,w,fh,10):g.rect(x,y,w,fh);g.clip();
   if(f.t==='photo'){g.fillStyle='#2a1d17';g.fillRect(x,y,w,fh);
-    if(portrait.complete&&portrait.naturalWidth){const ar=portrait.naturalWidth/portrait.naturalHeight;let sw=w,sh=w/ar;if(sh<fh){sh=fh;sw=fh*ar}g.drawImage(portrait,x+(w-sw)/2,y+(fh-sh)*.5,sw,sh)}}
+    const im=photo(f.src);
+    if(im&&im.naturalWidth){const ar=im.naturalWidth/im.naturalHeight;let sw=w,sh=w/ar;if(sh<fh){sh=fh;sw=fh*ar}g.drawImage(im,x+(w-sw)/2,y+(fh-sh)*.5,sw,sh)}}
   else{g.fillStyle=f.bg;g.fillRect(x,y,w,fh);g.fillStyle=f.fg;
     g.globalAlpha=.7;g.font='600 '+fh*.1+'px Inter,sans-serif';g.textBaseline='alphabetic';g.fillText(f.k,x+w*.07,y+fh*.26);g.globalAlpha=1;
     let sz=fh*.24;g.font='italic 400 '+sz+'px "Instrument Serif",serif';
@@ -142,9 +183,12 @@ function build(){
     rel[i]=o;kk[i]=i<pullRun?1-sm(i/pullRun):0;
     if(i)filmAt[i]=filmAt[i-1]+STEP/o;
   }
+  // put a title card in the frame the strip lands on, then size the pool off the final frames
+  const landAt=((Math.floor(filmAt[n-1]*(TH/stripH)/PITCH)%N)+N)%N;
+  buildFrames(landAt);paintFilm();window.__land=landAt;
   const need=frameBudget();
   cap=Math.min(N,CAP_MAX,Math.max(CAP_MIN,Math.ceil(need)+2));
-  window.__film={get n(){return N},get cap(){return cap},get held(){return cache.size},get bytes(){return cap*PITCH*TH*4},get texW(){return texW},get travel(){return filmAt[n-1]*(TH/stripH)/PITCH},get span(){return window.__span||0},get fh(){return Math.round((PITCH-16)*9/16)},get fw(){return PITCH-16}};
+  window.__film={get n(){return N},get cap(){return cap},get held(){return cache.size},get imgs(){return imgs.size},get slots(){return PHOTO_SLOTS},get room(){return PHOTO_SLOTS-FILM_PHOTOS.length},get bytes(){return cap*PITCH*TH*4},get texW(){return texW},get travel(){return filmAt[n-1]*(TH/stripH)/PITCH},get span(){return window.__span||0},get fh(){return Math.round((PITCH-16)*9/16)},get fw(){return PITCH-16}};
   draw();
 }
 // ---------- draw ----------
@@ -179,7 +223,8 @@ function draw(){
       const x0=x+(sx[j]-x)*a0,y0=y+(sy[j]-y)*a0;
       const h=hA+(hB-hA)*(a0+a1)/2,len=len0/sub+1.4;
       const fa=(f+(f2-f)*a0)*scale,run=Math.max(1,(f2-f)*scale/sub+1.4*scale/Math.max(.13,rel[i]));
-      if(y0>-h&&y0<vh+h&&x0>-vw*.25&&x0<vw*1.25){if(fa<uLo)uLo=fa;if(fa+run>uHi)uHi=fa+run}
+      if(y0>-h&&y0<vh+h&&x0>-vw*.25&&x0<vw*1.25){if(fa<uLo)uLo=fa;if(fa+run>uHi)uHi=fa+run;
+        if(h>(window.__bigH||0)){window.__bigH=h;window.__bigIdx=((Math.floor(fa/PITCH)%N)+N)%N}}
       if(!flip){const uTex=((fa%texW)+texW)%texW;
         ctx.setTransform(dpr*tx,dpr*ty,-dpr*ty,dpr*tx,dpr*x0,dpr*y0);blit(uTex,run,-.7,-h/2,len,h)}
       else{const uTex=(((-fa-run)%texW)+texW)%texW;
@@ -188,6 +233,10 @@ function draw(){
     }
     i=j;
   }
+  // keep the photos for the frames just ahead loaded, and let the ones far behind go
+  if(uHi>uLo){const fLo=Math.floor(uLo/PITCH),fHi=Math.floor(uHi/PITCH);
+    for(let k=fLo-PRE;k<=fHi+PRE;k++){const e=FR[((k%N)+N)%N];if(e&&e.t==='photo')photo(e.src)}
+    trimImgs()}
   // widen the pool if this view ever needs more frames at once than it holds
   if(uHi>uLo){const span=(uHi-uLo)/PITCH+2;window.__span=Math.max(window.__span||0,span);if(span>cap&&cap<N)cap=Math.min(N,CAP_MAX,Math.ceil(span*1.2))}
   // soft shadow is skipped; now let the film slip behind the page content
@@ -212,7 +261,6 @@ addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(tick)},{passive
 let rt;const rebuild=()=>{clearTimeout(rt);rt=setTimeout(()=>{collect();build()},120)};
 addEventListener('resize',rebuild);addEventListener('load',rebuild);
 if(window.ResizeObserver)new ResizeObserver(rebuild).observe(document.body);
-portrait.onload=()=>{cache.clear();draw()};
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{cache.clear();draw()});
 addEventListener('mouthready',rebuild);
 collect();build();
