@@ -197,9 +197,10 @@ function build(){
 }
 // ---------- draw ----------
 let sx=new Float32Array(0),sy=new Float32Array(0);
-function draw(){
+let displayScrollY=scrollY, targetScrollY=scrollY, scrollVelocity=0;
+function draw(s=displayScrollY){
   if(!n||!N)return;
-  const s=scrollY;window.__scrollY=s;
+  const raw=scrollY;window.__scrollY=s;
   const pin=Math.min(s,PIN);window.__pinS=pin;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
   if(sx.length<n){sx=new Float32Array(n);sy=new Float32Array(n)}
@@ -245,8 +246,8 @@ function draw(){
   if(uHi>uLo){const span=(uHi-uLo)/PITCH+2;window.__span=Math.max(window.__span||0,span);if(span>cap&&cap<N)cap=Math.min(N,CAP_MAX,Math.ceil(span*1.2))}
   // soft shadow is skipped; now let the film slip behind the page content
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='destination-out';ctx.fillStyle='#000';ctx.shadowColor='#000';ctx.shadowBlur=14;
-  for(const el of masks){const r=el.getBoundingClientRect();if(r.bottom<-20||r.top>vh+20||r.width<4)continue;
-    ctx.shadowOffsetX=0;ctx.beginPath();const p=2;ctx.roundRect?ctx.roundRect(r.left-p,r.top-p,r.width+2*p,r.height+2*p,14):ctx.rect(r.left-p,r.top-p,r.width+2*p,r.height+2*p);ctx.fill()}
+  for(const el of masks){const r=el.getBoundingClientRect(),maskTop=r.top+raw-s;if(r.bottom+raw-s<-20||maskTop>vh+20||r.width<4)continue;
+    ctx.shadowOffsetX=0;ctx.beginPath();const p=2;ctx.roundRect?ctx.roundRect(r.left-p,maskTop-p,r.width+2*p,r.height+2*p,14):ctx.rect(r.left-p,maskTop-p,r.width+2*p,r.height+2*p);ctx.fill()}
   ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;
   // canister: spins with the scroll, then leaves
   const gone=s>PIN+vh*.9;
@@ -255,17 +256,29 @@ function draw(){
   hint.style.opacity=Math.max(0,1-s/(vh*.12));
   document.body.classList.toggle('atstart',s<vh*.14);
   // landing: the contact strip tilts up to face the viewer
-  const r=endStrip.getBoundingClientRect();const p=Math.max(0,Math.min(1,(vh*.98-r.top)/(vh*.8)));
+  const r=endStrip.getBoundingClientRect(),smoothTop=r.top+raw-s;const p=Math.max(0,Math.min(1,(vh*.98-smoothTop)/(vh*.8)));
   endStrip.style.transform=`perspective(1400px) rotateX(${((1-sm(p))*38).toFixed(2)}deg)`;
 }
 let masks=[];
 function collect(){masks=[...document.querySelectorAll('.hero h1,.hero .eyebrow,.hero .lede,.hero .cta,.hero .facts,#cases .kick,#cases h2,#cases .sub,#cases .dom,#cases .cred,#cases .case,#work .kick,#work h2,#work .sub,#work .tl,#about .about,#about .skills,.end-after')]}
-let raf=0;const tick=()=>{raf=0;draw()};
-addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(tick)},{passive:true});
-let rt;const rebuild=()=>{clearTimeout(rt);rt=setTimeout(()=>{collect();build()},120)};
+// Smooth only the rendered film layer. A critically damped spring follows native scroll
+// position, matching the reference's camera motion without taking over page scrolling.
+// Two semi-implicit substeps keep the spring stable on both 60 Hz and high-refresh displays.
+let raf=0, lastFrame=0;
+function tick(now){
+  raf=0;const dt=lastFrame?Math.min(.05,Math.max(.004,(now-lastFrame)/1000)):1/60;lastFrame=now;
+  targetScrollY=scrollY;const prev=displayScrollY;
+  if(reduce){displayScrollY=targetScrollY;scrollVelocity=0}
+  else {const W=12,sub=2,h=dt/sub;for(let i=0;i<sub;i++){scrollVelocity+=(W*W*(targetScrollY-displayScrollY)-2*W*scrollVelocity)*h;displayScrollY+=scrollVelocity*h}}
+  draw(displayScrollY);
+  if(Math.abs(targetScrollY-displayScrollY)>.1||Math.abs(scrollVelocity)>.5)raf=requestAnimationFrame(tick);else{displayScrollY=targetScrollY;scrollVelocity=0;draw(displayScrollY);lastFrame=0}
+}
+const wake=()=>{targetScrollY=scrollY;if(!raf)raf=requestAnimationFrame(tick)};
+addEventListener('scroll',wake,{passive:true});
+let rt;const rebuild=()=>{clearTimeout(rt);rt=setTimeout(()=>{collect();build();displayScrollY=scrollY;targetScrollY=scrollY;scrollVelocity=0;draw(displayScrollY)},120)};
 addEventListener('resize',rebuild);addEventListener('load',rebuild);
 if(window.ResizeObserver)new ResizeObserver(rebuild).observe(document.body);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{cache.clear();draw()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{cache.clear();draw(displayScrollY)});
 addEventListener('mouthready',rebuild);
 collect();build();
 })();
