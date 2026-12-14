@@ -223,10 +223,17 @@ function draw(s=displayScrollY){
     const f=((filmAt[i]-kk[i]*creep)%1e9),f2=((filmAt[j]-kk[j]*creep)%1e9);
     const hA=stripH*rel[i],hB=stripH*rel[j];
     const sub=Math.abs(hB-hA)>2?4:1;
+    // The strip is drawn as straight slices, so on a bend each slice turns away from the next and a
+    // wedge of nothing opens on the outside of the curve. Overlap the last slice of a segment by the
+    // wedge width, h*tan(d/2), so the run reads as one strip. Straight runs keep the 1.4px overlap.
+    const k2=Math.min(limit,j+(rel[j]>2?1:2)),u2=Math.max(0,j-2),v2=Math.min(limit,k2+1);
+    let nx=sx[v2]-sx[u2],ny=sy[v2]-sy[u2];const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
+    const turn=Math.min(1.1,Math.abs(Math.atan2(tx*ny-ty*nx,tx*nx+ty*ny)));
+    const miter=Math.min(stripH*1.4,Math.max(hA,hB)*Math.tan(turn/2)+1);
     for(let q=0;q<sub;q++){
       const a0=q/sub,a1=(q+1)/sub;
       const x0=x+(sx[j]-x)*a0,y0=y+(sy[j]-y)*a0;
-      const h=hA+(hB-hA)*(a0+a1)/2,len=len0/sub+1.4;
+      const h=hA+(hB-hA)*(a0+a1)/2,len=len0/sub+(q===sub-1?Math.max(1.4,miter):1.4);
       const fa=(f+(f2-f)*a0)*scale,run=Math.max(1,(f2-f)*scale/sub+1.4*scale/Math.max(.13,rel[i]));
       if(y0>-h&&y0<vh+h&&x0>-vw*.25&&x0<vw*1.25){if(fa<uLo)uLo=fa;if(fa+run>uHi)uHi=fa+run;
         if(h>(window.__bigH||0)){window.__bigH=h;window.__bigIdx=((Math.floor(fa/PITCH)%N)+N)%N}}
