@@ -27,14 +27,24 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,coarse=matchM
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t;
 
 // ---------- what is on the strip ----------
-/* His photos in his order, with a title card after every CARD_EVERY of them. To add photos, drop
-   56.webp and so on into assets/film/ and raise PHOTO_COUNT. */
-const PHOTO_COUNT=55,CARD_EVERY=8;
+/* Photo 01 leads the strip and is the last picture before the contact frame. ORDER is what follows behind it, nearest
+   first. Only the first eight or so are on screen at a time, so each row has one of each kind: with the cat, white
+   shirt, laughing, black and grey, close up, all black. A title card comes after every CARD_EVERY photos. To add a
+   photo, drop 56.webp into assets/film/ and put 56 in the list. */
+const ORDER=[14,46,35,11,54,28,21,38,
+ 12,48,30,22,50,31,18,43,
+ 15,45,51,5,49,37,25,32,
+ 13,47,36,7,53,39,16,41,
+ 34,9,55,20,2,3,52,23,
+ 42,8,19,10,26,33,4,44,
+ 17,6,24,29,27,40];
+const CARD_EVERY=8;
 const CARDS=[{bg:'#d97757',k:'H2O.AI',b:'Senior Engineer, QA',fg:'#101010'},{bg:'#101010',k:'SINCE 2020',b:'7 years',fg:'#f6d9c8'},
  {bg:'#f6d9c8',k:'BANKS',b:'TD Bank, CBA',fg:'#101010'},{bg:'#d97757',k:'AGENTS',b:'Tested before they ship',fg:'#101010'},{bg:'#101010',k:'CLOUDS',b:'AWS Azure GCP',fg:'#f6d9c8'},
  {bg:'#f6d9c8',k:'BECOMING',b:'A life planner',fg:'#101010'},{bg:'#d97757',k:'CLAUDE',b:'Certified Architect',fg:'#101010'}];
-const BASE=[];
-for(let i=1,c=0;i<=PHOTO_COUNT;i++){BASE.push({src:'assets/film/'+String(i).padStart(2,'0')+'.webp'});if(i%CARD_EVERY===0&&c<CARDS.length)BASE.push(CARDS[c++])}
+const photo=i=>({src:'assets/film/'+String(i).padStart(2,'0')+'.webp'}),BASE=[];
+ORDER.forEach((p,i)=>{BASE.push(photo(p));if((i+1)%CARD_EVERY===0)BASE.push(CARDS[CARDS.length-1-(i+1)/CARD_EVERY])});
+BASE.reverse().unshift(photo(1)); // the film runs lead first, so frame 0 is photo 01 and frame -1 is ORDER[0]
 const N=BASE.length,ASPECT=1.5; // one frame is 1.5 strip-widths long
 const FR=BASE;
 
