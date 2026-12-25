@@ -2,13 +2,15 @@
    film strip out of it; the strip is the thread through the page and ends by curving in to the contact frame. */
 (function(){
 const $=s=>document.querySelector(s);
-const reelC=$('#reel'),glC=$('#gl'),hint=$('.scrollhint'),intro=$('.intro'),hero=$('.hero'),endStrip=$('#contact'),land=$('.land'),header=$('header.top');
+const reelC=$('#reel'),glC=$('#gl'),hint=$('.scrollhint'),intro=$('.intro'),hero=$('.hero'),endStrip=$('#contact'),land=$('.land'),header=$('header.top'),rollEl=$('#roll');
 if(!reelC||!intro)return;
 const ctx=reelC.getContext('2d');
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const STEP=4;
 let vw=0,vh=0,dpr=1,stripH=76,PIN=0,narrow=false;
-let px,py,rel,filmAt,kk,n=0,pageH=0;
+let px,py,rel,filmAt,kk,hk,n=0,pageH=0;
+/* the side-scroll stage: the band of page the film runs across instead of down */
+let rollTop=0,rollRun=0,rollOn=false,bandY=0,rollXR=0,rollXL=0,rollX1=0;
 // ---------- film texture ----------
 /* Frames live in a bounded pool of small per-frame canvases instead of one strip canvas of
    PITCH*N px. The old strip hit the iOS Safari canvas cap at ~15 frames (7,680px wide at 8
@@ -54,7 +56,7 @@ buildFrames(-1);
 const cache=new Map();let stamp=0;
 /* Photos load on demand: only the frames around the run on screen are held decoded, so the strip can
    carry 56 of them without keeping 56 bitmaps in memory. */
-const IMG_KEEP=20,PRE=12,imgs=new Map(),loading=new Set();let istamp=0;
+const IMG_KEEP=36,PRE=10,imgs=new Map(),loading=new Set();let istamp=0;
 function photo(src){
   const e=imgs.get(src);if(e){e.t=++istamp;return e.ok?e.img:null}
   if(!loading.has(src)){loading.add(src);const im=new Image();im.decoding='async';
@@ -117,9 +119,9 @@ function paintFilm(){
 function frameBudget(){
   const scale=TH/stripH;let best=0;const pad=stripH*2;
   for(let s=0;s<=pageH;s+=Math.max(1,vh*.5)){
-    const pin=Math.min(s,PIN);let lo=1e9,hi=-1e9;
+    const pin=Math.min(s,PIN),roll=rollRun?Math.max(0,Math.min(s-rollTop,rollRun)):0;let lo=1e9,hi=-1e9;
     for(let i=0;i<n;i++){
-      const y=py[i]-s+kk[i]*pin;
+      const y=py[i]-s+kk[i]*pin+hk[i]*roll;
       if(y>-pad&&y<vh+pad){const t=filmAt[i];if(t<lo)lo=t;if(t>hi)hi=t}
     }
     if(hi>lo){const span=(hi-lo)*scale/PITCH+2;if(span>best)best=span}
@@ -145,7 +147,26 @@ function build(){
   // swing through the empty right of the first screen, then across to the left in the gap above Case studies
   const hy=hr.y,hh=hr.h;
   if(!narrow)P.push([W*.9,hy+hh*.4],[W*.8,hy+hh*.8]);else P.push([E,hy+hh*.3],[E,hy+hh*.65],[W*.85,hy+hh*.95]);
-  P.push([W*.4,cases.y+40],[W*.1,cases.y+70],[e,cases.y+240]);
+  /* ---------- the side-scroll stage ----------
+     A band of empty page gives the scroll room. The film turns off the right edge, runs across the screen
+     at full size, and leaves past the left one. While it is held there the frames travel sideways past the
+     viewer instead of the strip moving down. The band is drawn much wider than the viewport and the hold is
+     eased away on the parts that sit outside it, so the stretch you can see stays straight and unsquashed. */
+  const rr=rollEl?docRect(rollEl):null;
+  rollTop=rr?rr.y:0;
+  const rollH=rr?rr.h:0;
+  rollRun=rollH?Math.max(0,Math.min(rollH-vh*.9,narrow?vh*.85:vh*1.35)):0;
+  rollOn=rollRun>vh*.25;
+  bandY=rollTop+vh*(narrow?.44:.46);
+  rollXR=W*2.2;rollXL=-W*1.2;rollX1=W*2.3;
+  if(rollOn){
+    const tilt=narrow?vh*.07:vh*.2;
+    const arc=t=>[rollXR+(rollXL-rollXR)*t,bandY+vh*.03*Math.sin(Math.PI*t)+(t-.5)*tilt];
+    P.push([rollX1,hy+hh*.95]);
+    for(let k=0;k<=12;k++)P.push(arc(k/12));
+    P.push([rollXL-W*.05,bandY+vh*.35],[rollXL-W*.05,bandY+vh*1.1]);
+    P.push([W*.45,cases.y+vh*.45],[W*.1,cases.y+vh*.75],[e,cases.y+vh*1.1]);
+  }else P.push([W*.4,cases.y+40],[W*.1,cases.y+70],[e,cases.y+240]);
   // the strip crosses the open bands between rows and sections, edge to edge
   let atRight=false;
   const cross=(y)=>{const a=atRight?E:e,b=atRight?e:E;P.push([a,y-45],[W*.5,y],[b,y+45]);atRight=!atRight};
@@ -176,6 +197,23 @@ function build(){
   }
   n=xs.length;px=Float32Array.from(xs);py=Float32Array.from(ys);
   const iLand=anchorAt[1]||Math.floor(n*.97);
+  /* how much of the scroll the film is held still for, per point: nothing in the hero, everything across the
+     side-scroll run, eased in and out over the parts of the band that sit outside the viewport */
+  hk=new Float32Array(n);
+  if(rollOn){
+    const near=(x,y)=>{let bi=0,bd=1e18;for(let i=0;i<n;i++){const d=(px[i]-x)*(px[i]-x)+(py[i]-y)*(py[i]-y);if(d<bd){bd=d;bi=i}}return bi};
+    const iIn=near(rollX1,hy+hh*.95),iA=near(rollXR,bandY-vh*.1),iB=near(rollXL,bandY+vh*.1);
+    const ramp=Math.max(1,Math.round(W/STEP));
+    for(let i=0;i<n;i++){
+      let w;
+      if(i<=iIn||i>=iB)w=0;
+      else if(i<iA)w=0;
+      else if(i<iA+ramp)w=sm((i-iA)/ramp);
+      else if(i<=iB-ramp)w=1;
+      else w=1-sm((i-(iB-ramp))/ramp);
+      hk[i]=w;
+    }
+  }
   // opening out near the can, and growing toward the viewer at the landing
   const openRun=(narrow?170:560)/STEP;
   const Gend=Math.min(vw*.78,1000)/(stripH*.58);
@@ -184,6 +222,8 @@ function build(){
   for(let i=0;i<n;i++){
     let o=1-.42*sm(i/openRun);
     const L=sm((i-iLand)/Math.max(1,(n-1-iLand)));o*=1+(Gend-1)*L*L;
+    o=Math.max(o,.58+(narrow?.04:.42)*hk[i]); // full height across the run on a desktop; a phone keeps the
+    // frames small enough that three of them still fit across the screen
     rel[i]=o;kk[i]=i<pullRun?1-sm(i/pullRun):0;
     if(i)filmAt[i]=filmAt[i-1]+STEP/o;
   }
@@ -192,7 +232,7 @@ function build(){
   buildFrames(landAt);paintFilm();window.__land=landAt;
   const need=frameBudget();
   cap=Math.min(N,CAP_MAX,Math.max(CAP_MIN,Math.ceil(need)+2));
-  window.__film={get n(){return N},get cap(){return cap},get held(){return cache.size},get imgs(){return imgs.size},get slots(){return PHOTO_SLOTS},get room(){return PHOTO_SLOTS-FILM_PHOTOS.length},get bytes(){return cap*PITCH*TH*4},get texW(){return texW},get travel(){return filmAt[n-1]*(TH/stripH)/PITCH},get span(){return window.__span||0},get fh(){return Math.round((PITCH-16)*9/16)},get fw(){return PITCH-16}};
+  window.__film={get rollOn(){return rollOn},get rollTop(){return rollTop},get rollRun(){return rollRun},get bandY(){return bandY},get n(){return N},get cap(){return cap},get held(){return cache.size},get imgs(){return imgs.size},get slots(){return PHOTO_SLOTS},get room(){return PHOTO_SLOTS-FILM_PHOTOS.length},get bytes(){return cap*PITCH*TH*4},get texW(){return texW},get travel(){return filmAt[n-1]*(TH/stripH)/PITCH},get span(){return window.__span||0},get fh(){return Math.round((PITCH-16)*9/16)},get fw(){return PITCH-16}};
   draw();
 }
 // ---------- draw ----------
@@ -202,13 +242,15 @@ function draw(s=displayScrollY){
   if(!n||!N)return;
   const raw=scrollY;window.__scrollY=s;
   const pin=Math.min(s,PIN);window.__pinS=pin;
+  // the side-scroll: while the film is held, the scroll feeds it sideways instead of down
+  const roll=rollRun?Math.max(0,Math.min(s-rollTop,rollRun)):0;window.__roll=roll;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
   if(sx.length<n){sx=new Float32Array(n);sy=new Float32Array(n)}
   // leader length fed out of the canister during the pinned stretch
   const feed=reduce||s>=PIN?1e9:(.16*vh+(s/PIN)*vh*.82)/STEP;
   let limit=0;
   for(let i=0;i<n;i++){
-    sx[i]=px[i];sy[i]=py[i]-s+kk[i]*pin;
+    sx[i]=px[i];sy[i]=py[i]-s+kk[i]*pin+hk[i]*roll;
     if(i>feed||sy[i]>vh+stripH*4){limit=i;break}limit=i;
   }
   const scale=TH/stripH;
@@ -220,7 +262,8 @@ function draw(s=displayScrollY){
     let tx=sx[v]-sx[u],ty=sy[v]-sy[u];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
     const len0=Math.hypot(sx[j]-x,sy[j]-y);
     if(tx<-.35)flip=true;else if(tx>.35)flip=false;
-    const f=((filmAt[i]-kk[i]*creep)%1e9),f2=((filmAt[j]-kk[j]*creep)%1e9);
+    const slide=kk[i]*creep+hk[i]*roll;
+    const f=((filmAt[i]-slide)%1e9),f2=((filmAt[j]-(kk[j]*creep+hk[j]*roll))%1e9);
     const hA=stripH*rel[i],hB=stripH*rel[j];
     const sub=Math.abs(hB-hA)>2?4:1;
     // The strip is drawn as straight slices, so on a bend each slice turns away from the next and a

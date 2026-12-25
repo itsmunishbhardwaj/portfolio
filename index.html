@@ -289,6 +289,9 @@ html,body{overflow-x:clip}
 #reel{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 main,.wrap,.land,.end-after{position:relative;z-index:2}
 .land{height:780px}
+/* the side-scroll stage: an empty band of page the film runs across instead of down */
+.roll{height:240vh;pointer-events:none}
+@media(max-width:760px){.roll{height:175vh}}
 .end-strip{position:relative;z-index:2;transform-origin:50% 0;will-change:transform}
 .scrollhint{position:fixed;left:0;right:0;bottom:7vh;text-align:center;z-index:4;font:italic 400 26px 'Instrument Serif',serif;color:#4a4a4c;pointer-events:none;transition:opacity .2s}
 header.top{transition:opacity .3s}
@@ -328,6 +331,8 @@ body.scrolled header.top::before{opacity:1}
     <div class="facts"><div><b>~7 yrs</b>H2O.ai, since Feb 2020</div><div><b>3 clouds</b>AWS · Azure · GCP</div></div>
   </div>
 </div>
+
+<div class="roll" id="roll" aria-hidden="true"></div>
 
 <div class="wrap">
 <section id="cases" style="padding-top:60px">
