@@ -289,9 +289,14 @@ html,body{overflow-x:clip}
 #reel{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 main,.wrap,.land,.end-after{position:relative;z-index:2}
 .land{height:780px}
-/* the side-scroll stage: an empty band of page the film runs across instead of down */
-.roll{height:240vh;pointer-events:none}
-@media(max-width:760px){.roll{height:175vh}}
+/* the reference model: the page is fixed and moved by transform, so a section can hold the scroll while
+   its rail travels sideways, then hand the scroll back */
+#page{position:fixed;top:0;left:0;width:100%;will-change:transform}
+#cases.works{height:100vh;overflow:hidden;padding:92px 0 0}
+#cases.works>.wrap{padding:0 28px;max-width:1180px;margin:0 auto}
+.rail{display:flex;gap:18px;width:max-content;will-change:transform;padding:22px max(28px,calc((100vw - 1124px)/2)) 0}
+.rail .case{flex:none;width:min(620px,52vw);margin:0}
+.rail .case .ev{margin-top:auto}
 .end-strip{position:relative;z-index:2;transform-origin:50% 0;will-change:transform}
 .scrollhint{position:fixed;left:0;right:0;bottom:7vh;text-align:center;z-index:4;font:italic 400 26px 'Instrument Serif',serif;color:#4a4a4c;pointer-events:none;transition:opacity .2s}
 header.top{transition:opacity .3s}
@@ -314,11 +319,12 @@ body.scrolled header.top::before{opacity:1}
   <div class="rt"><button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Turn sound and haptics on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="w1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M18.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="m16 9 5 6M21 9l-5 6"/></svg><span id="sndl">Sound off</span></button><div class="open">Open to work</div></div>
 </div></header>
 
-<main id="top">
-<div class="intro" aria-hidden="true"></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 <canvas id="reel" aria-hidden="true"></canvas>
 <div class="scrollhint" aria-hidden="true">Scroll to roll the film out</div>
+<main id="top">
+<div id="page">
+<div class="intro" aria-hidden="true"></div>
 <div class="wrap hero">
   <div>
     <a class="eyebrow" href="#cases">
@@ -332,10 +338,9 @@ body.scrolled header.top::before{opacity:1}
   </div>
 </div>
 
-<div class="roll" id="roll" aria-hidden="true"></div>
-
 <div class="wrap">
-<section id="cases" style="padding-top:60px">
+<section id="cases" class="works">
+<div class="wrap">
  <span class="kick rv">Case studies</span><h2 class="rv">Problems I've solved. <em>And how I know.</em></h2>
  <p class="sub rv">Real work, told plainly. I only use numbers I can back up, and customer detail stays general.</p>
  <div class="dom rv soft">
@@ -345,7 +350,8 @@ body.scrolled header.top::before{opacity:1}
   <div><b>Reliability for banks</b>Problems get reproduced in a copy of the customer's world, and no release ships without passing the gate.</div>
  </div>
  <p class="cred rv"><b>Credential:</b> Claude Certified Architect, Foundations. Exam January 2027, not yet earned.</p>
- <div class="cs">
+ </div>
+<div class="rail" id="rail">
   <div class="case rv soft" id="yaadein"><span class="tag">Built with a team of four</span><h3>How do you know an AI interviewer works?</h3>
    <dl><dt>The problem</dt><dd>Yaadein helps you ask someone you love better questions, each one written from their last answer. Early testers stopped after one or two of its four questions, and "it feels good" is not a measurement.</dd>
    <dt>What I did</dt><dd>Built how we measure it: 11 KPIs, 50 golden examples scored on 7 checks, with two evaluators scoring blind. Built the testing app behind 61 two-person conversations with 39 people. Ran 12 redesign rounds, cutting the steps to start from 6 to 3 and adding voice answers and an English or Hindi choice. Said no, twice, to new features nobody had asked for in testing. Directed the demo video.</dd>
@@ -484,6 +490,7 @@ body.scrolled header.top::before{opacity:1}
 <div class="end-edge" aria-hidden="true"><span>&gt; 11</span><span>SAFETY FILM</span><span>11A &gt;</span><span>MUNISH 400</span><span>&gt; 12</span><span>SAFETY FILM</span><span>12A &gt;</span></div>
 <div class="end-holes b" aria-hidden="true"></div>
 <footer class="end-foot"><span>&copy; 2026 Munish Bhardwaj</span><span>Remote, India &middot; overlaps US Pacific hours</span></footer></section>
+</div>
 </main>
 
 <script src="vendor/three.min.js"></script>
@@ -703,5 +710,34 @@ if(ce)new IntersectionObserver((es,ob)=>{if(es[0].isIntersecting&&!chimed){chime
 })();
 </script>
 <script src="js/reel.js"></script>
+<script>
+/* the reference's scroll model, copied: the page is fixed and moved by transform, so the case-study
+   section can hold the scroll while its rail travels sideways, then hand the scroll back. bend() is the
+   reference's own 80px quadratic corner, so the scroll turns into the rail and out again on a curve. */
+(function(){
+  const page=document.getElementById('page'),works=document.getElementById('cases'),rail=document.getElementById('rail');
+  if(!page||!works||!rail)return;
+  let vw=0,vh=0,hold=0,worksTop=0,railRun=0;
+  const bend=d=>d<=-80?0:d>=80?d:(d+80)*(d+80)/320;
+  function layout(){
+    vw=document.documentElement.clientWidth;vh=innerHeight;
+    page.style.transform='none';rail.style.transform='none';
+    hold=vh*1.1;worksTop=works.getBoundingClientRect().top;railRun=Math.max(0,rail.scrollWidth-vw);
+    document.body.style.height=(hold+railRun+page.offsetHeight)+'px';
+  }
+  function apply(s){
+    const t=Math.max(0,s-hold);
+    const x=bend(t-worksTop)-bend(t-worksTop-railRun);
+    const top=t-x;
+    page.style.transform='translate3d(0,'+(-top)+'px,0)';
+    rail.style.transform='translate3d('+(-x)+'px,0,0)';
+    window.__top=top;window.__railX=x;window.__railTop=worksTop;window.__railBottom=worksTop+vh;
+  }
+  addEventListener('scroll',()=>apply(scrollY),{passive:true});
+  addEventListener('resize',()=>{layout();apply(scrollY)});
+  addEventListener('load',()=>{layout();apply(scrollY)});
+  layout();apply(scrollY);
+})();
+</script>
 </body>
 </html>
