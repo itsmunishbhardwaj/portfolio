@@ -11,8 +11,8 @@ let vw=0,vh=0,dpr=1,stripH=76,PIN=0,narrow=false;
 let px,py,rel,filmAt,kk,n=0,pageH=0;
 // ---------- film texture ----------
 const TH=512;let tex=null,texW=1,pitchT=1,pitchW=1;
-const portrait=new Image();portrait.src='assets/munish-portrait.jpg';
-const FR=[{t:'photo'},{t:'c',bg:'#d97757',k:'H2O.AI',b:'Senior Engineer, QA',fg:'#101010'},{t:'c',bg:'#101010',k:'SINCE 2020',b:'7 years',fg:'#f6d9c8'},
+const portrait=null; // the portrait frame was removed from the strip
+const FR=[{t:'c',bg:'#d97757',k:'H2O.AI',b:'Senior Engineer, QA',fg:'#101010'},{t:'c',bg:'#101010',k:'SINCE 2020',b:'7 years',fg:'#f6d9c8'},
  {t:'c',bg:'#f6d9c8',k:'BANKS',b:'TD Bank, CBA',fg:'#101010'},{t:'c',bg:'#d97757',k:'AGENTS',b:'Tested before they ship',fg:'#101010'},{t:'c',bg:'#101010',k:'CLOUDS',b:'AWS Azure GCP',fg:'#f6d9c8'},
  {t:'c',bg:'#f6d9c8',k:'BECOMING',b:'A life planner',fg:'#101010'},{t:'c',bg:'#d97757',k:'CLAUDE',b:'Certified Architect',fg:'#101010'}];
 function paintFilm(){
@@ -33,8 +33,7 @@ function paintFilm(){
     for(let i=0;i<N;i++){
       const f=FR[i],x=i*pitch+8,w=pitch-16,y=m;
       g.save();g.beginPath();g.roundRect?g.roundRect(x,y,w,fh,10):g.rect(x,y,w,fh);g.clip();
-      if(f.t==='photo'){g.fillStyle='#2a1d17';g.fillRect(x,y,w,fh);
-        if(portrait.complete&&portrait.naturalWidth){const ar=portrait.naturalWidth/portrait.naturalHeight;let sw=w,sh=w/ar;if(sh<fh){sh=fh;sw=fh*ar}g.drawImage(portrait,x+(w-sw)/2,y+(fh-sh)*.25,sw,sh)}}
+      if(f.t==='photo'){g.fillStyle='#2a1d17';g.fillRect(x,y,w,fh)}
       else{g.fillStyle=f.bg;g.fillRect(x,y,w,fh);g.fillStyle=f.fg;
         g.globalAlpha=.7;g.font='600 '+fh*.1+'px Inter,sans-serif';g.textBaseline='alphabetic';g.fillText(f.k,x+w*.07,y+fh*.26);g.globalAlpha=1;
         let sz=fh*.24;g.font='italic 400 '+sz+'px "Instrument Serif",serif';
@@ -174,7 +173,6 @@ addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(tick)},{passive
 let rt;const rebuild=()=>{clearTimeout(rt);rt=setTimeout(()=>{collect();build()},120)};
 addEventListener('resize',rebuild);addEventListener('load',rebuild);
 if(window.ResizeObserver)new ResizeObserver(rebuild).observe(document.body);
-portrait.onload=()=>{if(tex)paintFilm();draw()};
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{paintFilm();draw()});
 addEventListener('mouthready',rebuild);
 collect();build();
