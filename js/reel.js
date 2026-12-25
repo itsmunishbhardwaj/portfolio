@@ -41,7 +41,7 @@ const FR=[];
    a line at the moment the film arrives. Which frame that is depends on the layout, so it is
    passed in here once the path is known. */
 function buildFrames(landAt){
-  FR.length=0;FR.push({t:'photo',src:'assets/munish-portrait.jpg'});
+  FR.length=0;
   let ci=0,pc=0;for(const src of FILM_PHOTOS){FR.push({t:'photo',src});if(++pc%CARD_EVERY===0&&ci<CARDS.length)FR.push(CARDS[ci++])}
   if(landAt>=0&&FR[landAt]&&FR[landAt].t!=='c'){
     let best=FR.findIndex(f=>f.t==='c'&&f.k==='AGENTS');
