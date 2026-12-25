@@ -7,9 +7,10 @@
    page in view; each screen holds still while the end crosses it, and only then does the page move on. It
    is all a function of scroll position, so scrolling up plays it backwards and winds the film into the can.
 
-   The strip is a ribbon in 3D, drawn with WebGL2. It hangs on a guide path laid through the gaps in
-   the page, held firmly where it turns (off screen, like rollers) and loosely in between. Each point
-   on it is a small mass, simulated as a tensioned beam:
+   The strip is a ribbon in 3D, drawn with WebGL2. Where the page scrolls down it falls in long, slow sweeps
+   behind the text, and sinks back into the paper (pale and out of focus) wherever words sit over it.
+   It hangs on a guide path, held firmly where it turns and loosely in between. Each point on it is a
+   small mass, simulated as a tensioned beam:
 
      a = c^2 d''  -  B d''''  -  k d  -  g v  +  drag
          tension     bending     guide   damping   air pushed past it by the scroll
@@ -45,7 +46,7 @@ function box(el){let x=0,y=0,e=el;while(e&&e!==page){x+=e.offsetLeft;y+=e.offset
 // ---------- guide path, in page space (x carries on by railRun after the rail) ----------
 const DS=12;
 let n=0,H0=76;
-let rx,ry,rz,rt,hw,uu,kk,fl;            // rest position, twist, half width, film coordinate in frames, stiffness, flip
+let rx,ry,rz,rt,hw,uu,kk,fl,vl;         // rest position, twist, half width, film coordinate in frames, stiffness, flip, veil
 let d,v,a;                              // displacement, velocity, acceleration: [x,y,z,twist] per node
 let tipMat=1,trav0=0;                   // film coordinate of the loose end; travel at the top of the page
 let track=[];                          // the score: [scroll, page top, rail x, path node the loose end has reached]
@@ -54,42 +55,37 @@ function buildPath(){
   const Hm=m.h*1.0;H0=narrow?clamp(W*.15,50,72):clamp(vh*.118,72,116);
   const P=[],keys=[];const add=(x,y,h=H0,grip=0,f=0)=>P.push([x,y,h,grip,f]);
   const key=(top,x=0,floor=0)=>keys.push({p:P.length-1,top,x,floor});
-  const hero=box($('.hero')),topMax=page.offsetHeight-vh,AT=.84; // a crossing sits this far down the screen while the page holds for it
+  const topMax=page.offsetHeight-vh,AT=.84; // how far down the screen the loose end leads
   // between crossings the film runs down the margin beside the text, tucked partly off the edge when the margin is thin
-  const cr=W/2+Math.min(1180,W)/2-28,xr=Math.max(cr+H0*.5+8,W-H0*.62),xl=W-xr,R=H0*(narrow?.8:1);
+  const cr=W/2+Math.min(1180,W)/2-28,xr=Math.max(Math.min(cr+H0*.5+8,W-H0*.2),W-H0*.62),xl=W-xr,R=H0*(narrow?.8:1);
   // out of the slit, across, and down the open right side of the first screen
   const xh=W<=960?xr:W*.872;
   add(m.x-16,m.y,Hm,1);add(m.x+8,m.y,Hm,1);
   if(narrow){add(lerp(m.x,W,.5),m.y+4,Hm*.94);add(W*.9,m.y+vh*.13,Hm*.8);add(W-H0*.2,m.y+vh*.3,H0*1.05)}
   else{add(m.x+(W*.88-m.x)*.45,m.y+2,Hm*.96);add(W*.845,m.y+vh*.13,Hm*.82)}
   add(xh,vh*.88,H0*1.1);key(0,0,vh*.6);
-  let side=1,X=0,last=vh*.88;
+  let X=0,last=vh*.88;
   const corner=(x,y,s,f,g)=>{ // from running down the margin to running across, or back
     const q=clamp((y-last)/2,24,R),leg=y-q-last,m=Math.floor(leg/160);for(let i=1;i<m;i++)add(x,last+leg*i/m,H0,.7,g); // keep long runs straight
     add(x,y-q,H0,.7,g);const k=P.length-1;add(x-s*q*.29,y-q*.29,H0,.7,f);add(x-s*q,y,H0,.5,f);return k};
-  const cross=(t,b,xs)=>{const c=(t+b)/2,am=clamp((b-t-H0)/2-8,0,narrow?26:44),f=side>0?1:0,s=side;
-    const x0=X+(xs||(s>0?xr:xl)),x1=X+(s>0?xl:xr),y0=c-am,y1=c+am*.6,top=c-vh*AT;
-    keys.push({p:corner(x0,y0,s,f,f),top,x:X,floor:0});
-    add(lerp(x0,x1,.3),c+am*.55,H0,0,f);add(lerp(x0,x1,.64),c-am*.5,H0,0,f);
-    add(x1+s*R,y1,H0,.5,f);add(x1+s*R*.29,y1+R*.29,H0,.7,f);add(x1,y1+R,H0,.7,1-f);key(top,X,vh*.5);last=y1+R;side=-side};
-  const facts=$('.facts')?box($('.facts')).b:hero.b,cases=box($('#cases .kick')).t;
-  cross(facts,Math.min(cases,facts+H0*1.9),xh); // close under the first screen's text, so the headline is still in view
+  // falling behind the page: x follows a slow curve, the loose end stays low on the screen and the page keeps pace with it
+  const fall=(y0,y1,x,a0,a1,flip)=>{const m=Math.max(4,Math.round((y1-y0)/140));
+    for(let i=1;i<=m;i++){const t=i/m,y=lerp(y0,y1,t);add(X+x(t),y,H0,.4,flip&&t>.2&&t<.85?1:0);key(y-vh*lerp(a0,a1,sm(t*3-2)),X)}last=y1};
   // the case-study rail: the cards hang under one long level run, and the loose end pulls them along
   const ry0=worksTop+railY();
+  fall(last,ry0-R*2.4,t=>lerp(xh,xl,sm(t)),AT,.45,true);
   keys.push({p:corner(xl,ry0,-1,0,0)+2,top:worksTop,x:0,floor:0});
   add(W*.5,ry0+4);key(worksTop,0,0);
   const run0=railRun+W*.36,k=Math.max(1,Math.round(run0/420));
   for(let i=1;i<k;i++)add(W*.5+run0*i/k,ry0+(i%2?-1:1)*(narrow?3:5),H0,.25);
   X=railRun;add(X+W*.86,ry0,H0,.2);key(worksTop,X,0);
-  if(xr-R>W*.87)add(X+xr-R,ry0,H0,.5);add(X+xr-R*.24,ry0+R*.3,H0,.7);add(X+xr,ry0+R*1.1,H0,.7,1);last=ry0+R*1.1;side=1;
-  const wb=box(works).b;
-  cross(Math.max(railBottom(),wb-H0),box($('#work .kick')).t);
-  const jobs=$$('.tl .job');
-  for(let i=1;i<jobs.length;i++)cross(box(jobs[i-1]).b,box(jobs[i].firstElementChild).t);
-  cross(box(jobs[jobs.length-1]).b,box($('#about .about')).t);
-  cross(box($('#about .about')).b,box($('.skills')).t);
-  // the last run always comes in from the left, so take the lane above the closing note only if that leads there
-  if(side>0)cross(box($('.skills')).b,box($('.end-after h3')).t);
+  if(xr-R>W*.87)add(X+xr-R,ry0,H0,.5);add(X+xr-R*.24,ry0+R*.3,H0,.7);add(X+xr,ry0+R*1.1,H0,.7,1);last=ry0+R*1.1;
+  // the page waits while the end drops past the cards, then the two go down together; stacked cards are solid, so
+  // there it keeps to the margin until they are over
+  const y1=Math.max(last+R,worksTop+vh*AT);add(X+xr,y1,H0,.5);key(worksTop,X,vh*.3);last=y1;
+  if(stacked)fall(last,Math.max(last+1,railBottom()),()=>xr,AT,AT);
+  const y2=box(land).t+H0*.7-R*2.2,turns=2*Math.floor(Math.max(0,(y2-last)/(vh*1.7)-1)/2+.5)+1;
+  fall(last,y2,t=>W/2+(xr-xl)/2*Math.cos(Math.PI*turns*t)*(turns>1?lerp(.5,1,Math.pow(Math.abs(2*t-1),3)):1),AT,.6);
   // ending: in from the left, over the top, then straight down the middle, widening as it falls toward the
   // viewer until it is the whole screen. The contact section is printed on the last frame.
   const L=box(land),C=box(contact),x0=X+W/2,y0=L.t+H0*.7,yv=L.t+L.h*(narrow?.36:.4),topL=C.t-vh;
@@ -117,7 +113,7 @@ function buildPath(){
     at[i+1]=qx.length-1;
   }
   n=qx.length;
-  const F=()=>new Float32Array(n);rx=F();ry=F();rz=F();rt=F();hw=F();uu=F();kk=F();fl=F();
+  const F=()=>new Float32Array(n);rx=F();ry=F();rz=F();rt=F();hw=F();uu=F();kk=F();fl=F();vl=F();
   d=new Float32Array(n*4);v=new Float32Array(n*4);a=new Float32Array(n*4);
   const blur=(q,r,it)=>{let z=Float64Array.from(q);for(let k=0;k<it;k++){const o=Float64Array.from(z);for(let i=1;i<n-1;i++){const w=Math.min(r,i,n-1-i);let s=0;for(let j=-w;j<=w;j++)s+=z[i+j];o[i]=s/(2*w+1)}z=o}return z};
   const bx=blur(qx,4,2),by=blur(qy,4,2),bh=blur(qh,8,2).map((h,i)=>i>n/2&&by[i]>yv&&Math.abs(bx[i]-x0)<W*.2?h+(W*1.012-H0)*flare((by[i]-yv)/(C.t-yv)):h),bf=blur(qf,9,2),cv=new Float64Array(n);
@@ -132,6 +128,15 @@ function buildPath(){
     kk[i]=lerp(52,1500,qg[i]*qg[i]*qg[i]);
     uu[i]=i?uu[i-1]+DS/(ASPECT*(hw[i]+hw[i-1])):0;
   }
+  // how far back the strip sinks at each point: fully behind words, clear in the gaps between them
+  const pr=page.getBoundingClientRect(),words=[];
+  for(const el of $$('.hero,#cases,#work,#about,.end-after')){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),g=document.createRange();
+    while(w.nextNode())if(w.currentNode.data.trim()){g.selectNodeContents(w.currentNode);const b=g.getBoundingClientRect();if(b.width)words.push([b.left-pr.left,b.right-pr.left,b.top-pr.top,b.bottom-pr.top])}}
+  const ab=$('.about h2');if(ab){const b=box(ab);words.push([b.x,b.x+190,b.t,b.t+20])} // its small label is generated by CSS, so it has no text node
+  const vz=new Float64Array(n);
+  for(let i=0;i<n;i++){const x=rx[i]-(ry[i]>worksTop+vh*.3?railRun:0),y=ry[i];if(y<vh*.12)continue;
+    for(const b of words){const dy=Math.max(b[2]-y,y-b[3],0);if(dy>140)continue;const dx=Math.max(b[0]-x,x-b[1],0);vz[i]=Math.max(vz[i],1-sm((Math.hypot(Math.max(0,dx-hw[i]),dy)-hw[i]*.75-20)/48))}}
+  vl.set(blur(vz,3,2));
   // the frame line that ends up where the strip is well over half the screen wide: past it is the last frame,
   // blank film the contact section prints on, and it is also the leader the whole way down
   let iB=n-1;while(iB>0&&bh[iB-1]>W*.6)iB--;
@@ -207,38 +212,38 @@ function simulate(dt,camVx,camVy,cx,cy){
 }
 
 // ---------- WebGL ----------
-const CELL_H=(coarse||innerWidth<=760)?256:384,CELL_W=CELL_H*ASPECT,LEVELS=6,FLOATS=13,CROSS=5;
+const CELL_H=(coarse||innerWidth<=760)?256:384,CELL_W=CELL_H*ASPECT,LEVELS=6,FLOATS=14,CROSS=5;
 let gl=null,prog,U={},vbo,tex,verts=new Float32Array(0),maxNodes=0,ibo;
 const VS=`#version 300 es
 precision highp float;
-layout(location=0) in vec3 aC;layout(location=1) in vec3 aW;layout(location=2) in vec3 aN;layout(location=3) in vec4 aQ; // side, u, flip, half width
-uniform vec2 uView;uniform float uShadow;out float vS,vU,vH;out vec3 vN,vP;
+layout(location=0) in vec3 aC;layout(location=1) in vec3 aW;layout(location=2) in vec3 aN;layout(location=3) in vec4 aQ;layout(location=4) in float aV; // side, u, flip, half width; veil
+uniform vec2 uView;uniform float uShadow;out float vS,vU,vH,vV;out vec3 vN,vP;
 void main(){
   float s=aQ.x,h=aQ.w,cup=.07*min(1.,110./h);
   vec3 p=aC+aW*s*h*(1.+.16*uShadow)-aN*s*s*h*cup;            // film base has a slight curl across its width
-  vN=normalize(aN+aW*s*2.*cup);vS=s;vU=aQ.y;vH=h;
+  vN=normalize(aN+aW*s*2.*cup);vS=s;vU=aQ.y;vH=h;vV=aV;
   if(uShadow>.5){float lift=20.+max(0.,p.z)*.6;p.xy+=vec2(.22,.6)*lift*sqrt(h/50.);p.z=-60.;}
   vP=p;float w=(1500.-p.z)/1500.;
   vec2 c=(p.xy-uView*.5)/(uView*.5);gl_Position=vec4(c.x,-c.y,-p.z/4000.*w,w)*(60./h); // scaled by 1/width so holes and photos stay true where the strip widens
 }`;
 const FS=`#version 300 es
 precision highp float;precision highp sampler2DArray;precision highp sampler2D;
-in float vS,vU,vH;in vec3 vN,vP;uniform sampler2DArray uTex;uniform sampler2D uEnd;uniform float uN,uTip,uShadow,uMix,uF0,uFl[96];uniform vec2 uView;out vec4 o;
+in float vS,vU,vH,vV;in vec3 vN,vP;uniform sampler2DArray uTex;uniform sampler2D uEnd;uniform float uN,uTip,uShadow,uMix,uF0,uFl[96];uniform vec2 uView;out vec4 o;
 float rbox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 void main(){
   float px=1./max(vH,1.);                                       // one css pixel in half-widths
   float fromTip=(uTip-vU)*3.;                                   // distance to the free end, in half-widths
-  if(uShadow>.5){float e=smoothstep(1.,.35,abs(vS))*smoothstep(-.05,.7,fromTip);o=vec4(.03*e,.02*e,.01*e,.15*e);return;}
+  if(uShadow>.5){float e=smoothstep(1.,.35,abs(vS))*smoothstep(-.05,.7,fromTip);o=vec4(.03,.02,.01,.15)*e*(1.-vV);return;}
   // outline: straight edges, and the half-width tongue a 35mm leader is cut to
-  float edge=(1.-abs(vS))/max(fwidth(vS),1e-5);
+  float edge=(1.-abs(vS))/max(fwidth(vS),max(.09*vV,1e-5));
   float tongue=mix(1.,-.05,smoothstep(1.75,1.35,fromTip));
   float a=clamp(edge+.5,0.,1.)*clamp((tongue-vS)/max(fwidth(vS),1e-5)+.5,0.,1.)*clamp(fromTip/max(fwidth(fromTip),1e-5)+.5,0.,1.);
   // sprocket holes, cut for real: eight to a frame on both edges
   float cell=3./8.;vec2 hp=vec2((fract(vU*8.)-.5)*cell,abs(vS)-.875);
-  float hole=rbox(hp,vec2(.088,.052),.03);a*=clamp(hole/(px)+.5,0.,1.);
+  float hole=rbox(hp,vec2(.088,.052),.03);a*=clamp(hole/(px*(1.+5.*vV))+.5,0.,1.);
   if(a<.004)discard;
   float f=floor(vU),lx=vU-f,ly=vS*.5+.5,m=mod(f,uN),fl=uFl[int(clamp(f-uF0,0.,95.))];
-  vec2 gx=vec2(dFdx(vU),dFdx(vS)*.5),gy=vec2(dFdy(vU),dFdy(vS)*.5);
+  vec2 gx=vec2(dFdx(vU),dFdx(vS)*.5),gy=vec2(dFdy(vU),dFdy(vS)*.5);gx*=1.+5.*vV;gy*=1.+5.*vV; // out of focus when it is behind words
   // photos stay the right way up on runs in both directions: each one dissolves to its other way up while it is in the margin
   vec4 t=vec4(0.);if(fl<.999)t=textureGrad(uTex,vec3(lx,ly,m),gx,gy);
   if(fl>.001)t=mix(t,textureGrad(uTex,vec3(1.-lx,1.-ly,m),gx,gy),fl);
@@ -251,6 +256,7 @@ void main(){
   vec3 R=reflect(-V,N);float g=(R.x*.75-R.y*.8-.16)/.13;col+=wide*vec3(1.,.97,.92)*(.15*exp(-g*g)+.5*pow(max(dot(R,L),0.),70.));
   col+=.10*exp(-abs(hole)/(px*1.3))*vec3(1.,.9,.8);              // cut edge of the hole catches light
   col*=1.-.35*smoothstep(.93,1.,abs(vS));
+  col=mix(col,vec3(.5,.47,.44),.35*vV);a*=mix(1.,.16,vV);
   o=vec4(col*a,a);
 }`;
 function initGL(){
@@ -261,7 +267,7 @@ function initGL(){
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){console.error('film strip shader',gl.getProgramInfoLog(prog),gl.getShaderInfoLog(gl.getAttachedShaders(prog)[1]));gl=null;return false}
   gl.useProgram(prog);for(const k of ['uView','uShadow','uTex','uN','uTip','uMix','uF0','uFl','uEnd'])U[k]=gl.getUniformLocation(prog,k);
   vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
-  let off=0;[3,3,3,4].forEach((c,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,c,gl.FLOAT,false,FLOATS*4,off*4);off+=c});
+  let off=0;[3,3,3,4,1].forEach((c,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,c,gl.FLOAT,false,FLOATS*4,off*4);off+=c});
   ibo=gl.createBuffer();maxNodes=0;
   tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,LEVELS,gl.RGBA8,CELL_W,CELL_H,N);
   const P=gl.texParameteri.bind(gl,gl.TEXTURE_2D_ARRAY);P(gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);P(gl.TEXTURE_MAG_FILTER,gl.LINEAR);P(gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);P(gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -295,7 +301,7 @@ function drawFilm(cx,cy,travel,tip){
     let Nx=-nx*s-tx/m*(sl+e*.8)*c,Ny=-ny*s-ty/m*(sl+e*.8)*c,Nz=c;const nl=Math.hypot(Nx,Ny,Nz);Nx/=nl;Ny/=nl;Nz/=nl;
     for(let k=0;k<CROSS;k++){
       verts[q++]=X;verts[q++]=Y;verts[q++]=Z;verts[q++]=nx*c;verts[q++]=ny*c;verts[q++]=s;verts[q++]=Nx;verts[q++]=Ny;verts[q++]=Nz;
-      verts[q++]=k/(CROSS-1)*2-1;verts[q++]=uu[i]-travel;verts[q++]=fl[i];verts[q++]=hw[i];
+      verts[q++]=k/(CROSS-1)*2-1;verts[q++]=uu[i]-travel;verts[q++]=fl[i];verts[q++]=hw[i];verts[q++]=vl[i];
     }
   }
   gl.bufferSubData(gl.ARRAY_BUFFER,0,verts,0,q);
@@ -430,5 +436,5 @@ const go=()=>{if(!fontsIn){fontsIn=true;relayout();wake()}};
 if(document.fonts)Promise.all([document.fonts.load('600 16px Inter'),document.fonts.load('italic 400 40px "Instrument Serif"')]).then(go,go);
 setTimeout(go,2500);
 window.__film={get lo(){return lo},get hi(){return hi},get n(){return n},get idle(){return !raf},get energy(){return energy},get max(){return maxS},get track(){return track},get tip(){const u=trav+tipMat;let i=0;while(i<n-1&&uu[i]<u)i++;return[rx[i]+d[i*4]-lastX,ry[i]+d[i*4+1]-lastTop,hw[i]]},get trav(){return trav},
-  get pts(){const o=[];for(let i=lo;i<=hi;i+=4)o.push([rx[i]+d[i*4]-lastX,ry[i]+d[i*4+1]-lastTop,hw[i]*Math.cos(rt[i]+d[i*4+3])]);return o}};
+  get veil(){return vl},get pts(){const o=[];for(let i=lo;i<=hi;i+=4)o.push([rx[i]+d[i*4]-lastX,ry[i]+d[i*4+1]-lastTop,hw[i]*Math.cos(rt[i]+d[i*4+3]),vl[i],uu[i]<=trav+tipMat]);return o}};
 })();
