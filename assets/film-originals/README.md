@@ -11,7 +11,7 @@ they appear on the strip.
 - All metadata was stripped before committing (EXIF, GPS, camera model, capture time) because this
   repository is public. Pixel data is untouched: these are the same images, minus the metadata.
 - 55 photos, one short of the 56 he promised. If the last one arrives it becomes
-  `56-<filename>.jpg` here plus `assets/film/56.webp` and one entry in `FILM_PHOTOS` in
+  `56-<filename>.jpg` here plus `assets/film/56.webp` and `PHOTO_COUNT` raised to 56 in
   `js/reel.js`.
 - Source: the two photo messages he sent on 13 December 2026. The first had 32 different photos;
   the second had 32 attachments of which 24 were different, and one of those 24 was already the
