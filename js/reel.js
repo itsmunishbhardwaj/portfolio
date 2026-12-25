@@ -47,7 +47,7 @@ const DS=12;
 let n=0,H0=76;
 let rx,ry,rz,rt,hw,uu,kk,fl;            // rest position, twist, half width, film coordinate in frames, stiffness, flip
 let d,v,a;                              // displacement, velocity, acceleration: [x,y,z,twist] per node
-let tipMat=1,trav0=0,mixA=0,mixB=1;                // film coordinate of the loose end; travel at the top of the page; where the end photo fades in
+let tipMat=1,trav0=0;                   // film coordinate of the loose end; travel at the top of the page
 let track=[];                          // the score: [scroll, page top, rail x, path node the loose end has reached]
 function buildPath(){
   const W=vw,m=window.__mouth||{x:W*.56,y:vh*.5,h:narrow?80:160};
@@ -95,7 +95,7 @@ function buildPath(){
   const L=box(land),C=box(contact),x0=X+W/2,y0=L.t+H0*.7,yv=L.t+L.h*(narrow?.36:.4),topL=C.t-vh;
   const flare=t=>t<=0?0:t>=1?1:1-Math.pow(1-Math.pow(t,1.7),1.3);
   keys.push({p:corner(X+xl,y0,-1,0,0),top:Math.min(topL,y0-vh*.42),x:X,floor:0});const topA=Math.min(topL,y0-vh*.42);
-  add(X+W*.24,lerp(y0,yv,.26));const pA=P.length-1;key(lerp(topA,topL,.25),X);add(X+W*(narrow?.42:.44),lerp(y0,yv,.62));add(x0,yv,H0,.2);const pV=P.length-1;key(topL,X,vh*.5);
+  add(X+W*.24,lerp(y0,yv,.26));key(lerp(topA,topL,.25),X);add(X+W*(narrow?.42:.44),lerp(y0,yv,.62));add(x0,yv,H0,.2);key(topL,X,vh*.5);
   for(let q=1;q<=4;q++)add(x0,lerp(yv,C.t,q/4),H0,.2+q*.2);
   add(x0,(C.t+C.b)/2,H0,1);add(x0,C.b+W*.95,H0,1);key(topL,X,vh*1.1);key(topMax,X,0);
 
@@ -137,7 +137,6 @@ function buildPath(){
   let iB=n-1;while(iB>0&&bh[iB-1]>W*.6)iB--;
   tipMat=1+uu[n-1]-uu[iB];
   let i0=0;while(i0<n-1&&uu[i0]<1.4)i0++;trav0=uu[i0]-tipMat;
-  mixA=uu[at[pA]];mixB=uu[at[pV]];
   // the score. A stretch lasts as long as the page has to move, or as long as the film needs to run, whichever is more
   let s=0,q={top:0,x:0,node:i0};track=[[0,0,0,i0]];
   for(const k of keys){const node=Math.max(q.node,at[k.p]),top=clamp(k.top,q.top,topMax),x=k.x;
@@ -243,7 +242,7 @@ void main(){
   // photos stay the right way up on runs in both directions: each one dissolves to its other way up while it is in the margin
   vec4 t=vec4(0.);if(fl<.999)t=textureGrad(uTex,vec3(lx,ly,m),gx,gy);
   if(fl>.001)t=mix(t,textureGrad(uTex,vec3(1.-lx,1.-ly,m),gx,gy),fl);
-  if(f==0.&&uMix>.001)t=mix(t,textureGrad(uEnd,vec2(lx,ly),gx,gy),uMix); // the big one before the end, at full size
+  if(f==0.&&uMix>.5&&fl<.001)t=textureGrad(uEnd,vec2(lx,ly),gx,gy); // the lead photo fills the screen at the end: same picture, more pixels
   float end=step(.9995,vU);if(end>.5)t=vec4(0.);                    // the last frame: the page prints on it
   vec3 col=mix(vec3(.075,.06,.05),t.rgb,t.a);
   vec3 N=normalize(vN),V=normalize(vec3(uView*.5-vP.xy,1500.-vP.z)),L=normalize(vec3(-.35,-.6,.95));
@@ -269,7 +268,7 @@ function initGL(){
   const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)P(an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
   // unit 1: the frame before the end is shown hundreds of pixels wide, so it gets a texture of its own
   gl.uniform1i(U.uEnd,1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.activeTexture(gl.TEXTURE0);endHeld=false;
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.activeTexture(gl.TEXTURE0);endHeld=endReady=false;
   gl.uniform1f(U.uN,N);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);
   held.fill(null);return true;
 }
@@ -300,7 +299,7 @@ function drawFilm(cx,cy,travel,tip){
     }
   }
   gl.bufferSubData(gl.ARRAY_BUFFER,0,verts,0,q);
-  const count=(h-l)*(CROSS-1)*6;gl.uniform1f(U.uTip,tip-travel);gl.uniform1f(U.uMix,sm((travel+.5-mixA)/(mixB-mixA)));
+  const count=(h-l)*(CROSS-1)*6;gl.uniform1f(U.uTip,tip-travel);gl.uniform1f(U.uMix,endReady?1:0);
   // which way up each frame is, taken at its middle
   const f0=Math.floor(uu[l]-travel);let w=l;while(w>0&&uu[w]>f0+.5+travel)w--;
   for(let k=0;k<96;k++){const c=f0+k+.5+travel;while(w<n-1&&uu[w]<c)w++;flips[k]=fl[w]}
@@ -312,8 +311,8 @@ function drawFilm(cx,cy,travel,tip){
 // ---------- frames: painted once, uploaded one per tick with their own mip levels ----------
 const held=new Array(N).fill(null),ready=[];let flying=0,fontsIn=false;
 const mips=Array.from({length:LEVELS},(_,i)=>{const c=document.createElement('canvas');c.width=CELL_W>>i;c.height=CELL_H>>i;return c.getContext('2d',{willReadFrequently:true})});
-function paint(i,img){
-  const g=mips[0],W=CELL_W,H=CELL_H,f=FR[i];
+function drawFrame(g,W,H,i,img){
+  const f=FR[i];
   const b=g.createLinearGradient(0,0,0,H);b.addColorStop(0,'#1d1712');b.addColorStop(.5,'#120e0b');b.addColorStop(1,'#1d1712');g.fillStyle=b;g.fillRect(0,0,W,H);
   g.textAlign='left';g.fillStyle='rgba(217,137,63,.85)';g.font='600 '+H*.024+'px Inter,sans-serif';g.textBaseline='middle';
   g.fillText('MUNISH 400  \u25B8 '+(i+11)+'A',W*.08,H*.0165);g.fillText('SAFETY FILM',W*.08,H*.984);
@@ -327,21 +326,22 @@ function paint(i,img){
     for(const wd of f.b.split(' ')){const t=cur?cur+' '+wd:wd;if(g.measureText(t).width>w*.86&&cur){lines.push(cur);cur=wd}else cur=t}lines.push(cur);
     lines.forEach((t,j)=>g.fillText(t,x+w*.07,y+h*.55+j*z*.98))}
   g.restore();
+}
+function paint(i,img){
+  drawFrame(mips[0],CELL_W,CELL_H,i,img);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
   for(let k=0;k<LEVELS;k++){const m=mips[k].canvas;if(k){mips[k].imageSmoothingQuality='high';mips[k].drawImage(mips[k-1].canvas,0,0,m.width,m.height)}
     gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,k,0,0,i,m.width,m.height,1,gl.RGBA,gl.UNSIGNED_BYTE,m)}
 }
-// The strip hangs straight down there, so this photo is turned a quarter to stand upright on it.
-let endHeld=false;
+// Frame 0 leads the strip all the way and is the last picture before the contact frame, where it is hundreds of
+// pixels wide. Same photo, same framing as its cell in the array, painted from a larger file.
+let endHeld=false,endReady=false;
 function wantEnd(){
   if(endHeld||!fontsIn)return;endHeld=true;const im=new Image();im.src='assets/film/end.webp';
-  im.decode().then(()=>{if(!gl)return;const c=document.createElement('canvas'),H=coarse?768:1024,W=H*ASPECT;c.width=W;c.height=H;const g=c.getContext('2d');
-    g.fillStyle='#14100c';g.fillRect(0,0,W,H);const y=H*.12,h=H-2*y,x=W*.014,w=W-2*x;
-    g.beginPath();g.roundRect?g.roundRect(x,y,w,h,H*.026):g.rect(x,y,w,h);g.clip();
-    const k=Math.max(h/im.width,w/im.height),iw=im.width*k,ih=im.height*k;
-    g.setTransform(0,-1,1,0,0,H);g.drawImage(im,(H-iw)/2,x+(w-ih)*.3,iw,ih);
+  im.decode().then(()=>{if(!gl)return;const c=document.createElement('canvas');c.height=coarse?768:1024;c.width=c.height*ASPECT;
+    drawFrame(c.getContext('2d'),c.width,c.height,0,im);
     gl.activeTexture(gl.TEXTURE1);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.activeTexture(gl.TEXTURE0);wake()}).catch(()=>{});
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.activeTexture(gl.TEXTURE0);endReady=true;wake()}).catch(()=>{});
 }
 // nearest to the screen first, a few requests at a time
 function wantFrames(travel){

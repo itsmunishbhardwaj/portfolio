@@ -16,5 +16,6 @@ they appear on the strip.
 - Source: the two photo messages he sent on 13 December 2026. The first had 32 different photos;
   the second had 32 attachments of which 24 were different, and one of those 24 was already the
   last photo of the first send, so 23 were new.
-- `assets/film/end.webp` is the big upright frame just before the contact section: a 600x900 crop of
-  `36-*.jpg`.
+- `assets/film/end.webp` is a larger copy (1600x900) of `01-*.jpg`, the photo that leads the strip. It is
+  the last picture before the contact section, where it is shown much bigger. Munish chose it, so do
+  not swap it for another photo.
