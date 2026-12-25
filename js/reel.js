@@ -3,6 +3,10 @@
    One clock. Native scroll is eased once, and that single value moves the page, the case-study rail,
    the canister and the film in the same frame, so nothing slides against anything else.
 
+   The loose end of the film leads. Scrolling pulls film out of the canister and its end travels down the
+   page in view; each screen holds still while the end crosses it, and only then does the page move on. It
+   is all a function of scroll position, so scrolling up plays it backwards and winds the film into the can.
+
    The strip is a ribbon in 3D, drawn with WebGL2. It hangs on a guide path laid through the gaps in
    the page, held firmly where it turns (off screen, like rollers) and loosely in between. Each point
    on it is a small mass, simulated as a tensioned beam:
@@ -30,13 +34,11 @@ const CARDS=[{bg:'#d97757',k:'H2O.AI',b:'Senior Engineer, QA',fg:'#101010'},{bg:
  {bg:'#f6d9c8',k:'BECOMING',b:'A life planner',fg:'#101010'},{bg:'#d97757',k:'CLAUDE',b:'Certified Architect',fg:'#101010'}];
 const BASE=[];
 for(let i=1,c=0;i<=PHOTO_COUNT;i++){BASE.push({src:'assets/film/'+String(i).padStart(2,'0')+'.webp'});if(i%CARD_EVERY===0&&c<CARDS.length)BASE.push(CARDS[c++])}
-const N=BASE.length,LEADER=.62,ASPECT=1.5; // one frame is 1.5 strip-widths long
-let FR=BASE.slice();
+const N=BASE.length,ASPECT=1.5; // one frame is 1.5 strip-widths long
+const FR=BASE;
 
 // ---------- layout ----------
-let vw=0,vh=0,dpr=1,narrow=false,hold=0,worksTop=0,railRun=0,maxS=0,contactTop=0,stacked=false;
-const bend=d=>d<=-80?0:d>=80?d:(d+80)*(d+80)/320; // 80px corner between scrolling down and sideways
-const railAt=t=>bend(t-worksTop)-bend(t-worksTop-railRun);
+let vw=0,vh=0,dpr=1,narrow=false,worksTop=0,railRun=0,maxS=0,contactTop=0,stacked=false;
 // offsets inside #page; unlike getBoundingClientRect these ignore transforms and reveal animations
 function box(el){let x=0,y=0,e=el;while(e&&e!==page){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return{x,t:y,b:y+el.offsetHeight,h:el.offsetHeight}}
 
@@ -45,36 +47,41 @@ const DS=12;
 let n=0,H0=76;
 let rx,ry,rz,rt,hw,uu,kk,fl;            // rest position, twist, half width, film coordinate in frames, stiffness, flip
 let d,v,a;                              // displacement, velocity, acceleration: [x,y,z,twist] per node
-let feed=0,slope=0,tipU0=0,endS=1,uLast=1e6;
+let tipMat=1,trav0=0,mixA=0,mixB=1;                // film coordinate of the loose end; travel at the top of the page; where the end photo fades in
+let track=[];                          // the score: [scroll, page top, rail x, path node the loose end has reached]
 function buildPath(){
   const W=vw,m=window.__mouth||{x:W*.56,y:vh*.5,h:narrow?80:160};
   const Hm=m.h*1.0;H0=narrow?clamp(W*.15,50,72):clamp(vh*.118,72,116);
-  const P=[];const add=(x,y,h=H0,grip=0,f=0)=>P.push([x,y,h,grip,f]);
-  const out=H0*1.1;
-  const hero=box($('.hero'));
+  const P=[],keys=[];const add=(x,y,h=H0,grip=0,f=0)=>P.push([x,y,h,grip,f]);
+  const key=(top,x=0,floor=0)=>keys.push({p:P.length-1,top,x,floor});
+  const hero=box($('.hero')),topMax=page.offsetHeight-vh,AT=.84; // a crossing sits this far down the screen while the page holds for it
+  // between crossings the film runs down the margin beside the text, tucked partly off the edge when the margin is thin
+  const cr=W/2+Math.min(1180,W)/2-28,xr=Math.max(cr+H0*.5+8,W-H0*.62),xl=W-xr,R=H0*(narrow?.8:1);
   // out of the slit, across, and down the open right side of the first screen
+  const xh=W<=960?xr:W*.872;
   add(m.x-16,m.y,Hm,1);add(m.x+8,m.y,Hm,1);
-  if(narrow){add(lerp(m.x,W,.5),m.y+4,Hm*.94);add(W*.9,m.y+vh*.13,Hm*.8);add(W-H0*.2,m.y+vh*.34,H0*1.05);add(W-H0*.02,vh*1.05);add(W+H0*.05,hero.t+hero.h*.5)}
-  else{add(m.x+(W*.88-m.x)*.45,m.y+2,Hm*.96);add(W*.845,m.y+vh*.13,Hm*.82);add(W*.885,m.y+vh*.4,H0*1.2);add(W*.865,vh*1.2,H0*1.06);add(W*.885,hero.t+hero.h*.34);add(W*.865,hero.t+hero.h*.6)}
-  let side=1,X=0,last=0;
-  // cross the page inside a clear band, leave it, turn round off screen, come back lower down
-  const turn=(y1,y2,h,f0)=>{const s=side,ex=X+(s>0?W+out:-out),r=clamp((y2-y1)/2,H0*.8,H0*2.6);
-    add(ex+s*r*.75,y1+(y2-y1)*.18,h,1,f0);add(ex+s*r,(y1+y2)/2,h,1,f0?0:1);add(ex+s*r*.75,y1+(y2-y1)*.82,h,1,f0?0:1)};
-  const flare=t=>t<=0?0:t>=1?1:1-Math.pow(1-Math.pow(t,1.7),1.3);
-  const cross=(t,b)=>{const c=(t+b)/2,am=clamp((b-t-H0)/2-8,0,narrow?26:44),f=side>0?1:0,at=q=>X+(side>0?W*(1-q):W*q);
-    const y0=c-am;turn(last,y0,H0,f?0:1);
-    add(X+(side>0?W+out:-out),y0,H0,1,f);add(at(.27),c+am*.55,H0,0,f);add(at(.64),c-am*.5,H0,0,f);
-    add(X+(side>0?-out:W+out),c+am,H0,1,f);last=c+am;side=-side};
+  if(narrow){add(lerp(m.x,W,.5),m.y+4,Hm*.94);add(W*.9,m.y+vh*.13,Hm*.8);add(W-H0*.2,m.y+vh*.3,H0*1.05)}
+  else{add(m.x+(W*.88-m.x)*.45,m.y+2,Hm*.96);add(W*.845,m.y+vh*.13,Hm*.82)}
+  add(xh,vh*.88,H0*1.1);key(0,0,vh*.6);
+  let side=1,X=0,last=vh*.88;
+  const corner=(x,y,s,f,g)=>{ // from running down the margin to running across, or back
+    const q=clamp((y-last)/2,24,R),leg=y-q-last,m=Math.floor(leg/160);for(let i=1;i<m;i++)add(x,last+leg*i/m,H0,.7,g); // keep long runs straight
+    add(x,y-q,H0,.7,g);const k=P.length-1;add(x-s*q*.29,y-q*.29,H0,.7,f);add(x-s*q,y,H0,.5,f);return k};
+  const cross=(t,b,xs)=>{const c=(t+b)/2,am=clamp((b-t-H0)/2-8,0,narrow?26:44),f=side>0?1:0,s=side;
+    const x0=X+(xs||(s>0?xr:xl)),x1=X+(s>0?xl:xr),y0=c-am,y1=c+am*.6,top=c-vh*AT;
+    keys.push({p:corner(x0,y0,s,f,f),top,x:X,floor:0});
+    add(lerp(x0,x1,.3),c+am*.55,H0,0,f);add(lerp(x0,x1,.64),c-am*.5,H0,0,f);
+    add(x1+s*R,y1,H0,.5,f);add(x1+s*R*.29,y1+R*.29,H0,.7,f);add(x1,y1+R,H0,.7,1-f);key(top,X,vh*.5);last=y1+R;side=-side};
   const facts=$('.facts')?box($('.facts')).b:hero.b,cases=box($('#cases .kick')).t;
-  last=Math.min(hero.t+hero.h*.86,facts-H0);
-  add(W+out,last,H0,1);
-  cross(facts,cases);
-  // the case-study rail: the cards hang under one long level run
+  cross(facts,Math.min(cases,facts+H0*1.9),xh); // close under the first screen's text, so the headline is still in view
+  // the case-study rail: the cards hang under one long level run, and the loose end pulls them along
   const ry0=worksTop+railY();
-  turn(last,ry0,H0,1);add(-out,ry0,H0,1,0);
-  const span=railRun+W,k=Math.max(3,Math.round(span/420));
-  for(let i=1;i<k;i++)add(span*i/k,ry0+(i%2?1:-1)*(narrow?3:5),H0,.25,0);
-  X=railRun;add(X+W+out,ry0,H0,1,0);last=ry0;side=1;
+  keys.push({p:corner(xl,ry0,-1,0,0)+2,top:worksTop,x:0,floor:0});
+  add(W*.5,ry0+4);key(worksTop,0,0);
+  const run0=railRun+W*.36,k=Math.max(1,Math.round(run0/420));
+  for(let i=1;i<k;i++)add(W*.5+run0*i/k,ry0+(i%2?-1:1)*(narrow?3:5),H0,.25);
+  X=railRun;add(X+W*.86,ry0,H0,.2);key(worksTop,X,0);
+  if(xr-R>W*.87)add(X+xr-R,ry0,H0,.5);add(X+xr-R*.24,ry0+R*.3,H0,.7);add(X+xr,ry0+R*1.1,H0,.7,1);last=ry0+R*1.1;side=1;
   const wb=box(works).b;
   cross(Math.max(railBottom(),wb-H0),box($('#work .kick')).t);
   const jobs=$$('.tl .job');
@@ -85,14 +92,15 @@ function buildPath(){
   if(side>0)cross(box($('.skills')).b,box($('.end-after h3')).t);
   // ending: in from the left, over the top, then straight down the middle, widening as it falls toward the
   // viewer until it is the whole screen. The contact section is printed on the last frame.
-  const L=box(land),C=box(contact),x0=X+W/2,y0=L.t+H0*.7,yv=L.t+L.h*(narrow?.36:.4);
-  turn(last,y0,H0,0);add(X-out,y0,H0,1);
-  add(X+W*.2,lerp(y0,yv,.26),H0,0);add(X+W*(narrow?.42:.44),lerp(y0,yv,.62),H0,0);add(x0,yv,H0,.2);
+  const L=box(land),C=box(contact),x0=X+W/2,y0=L.t+H0*.7,yv=L.t+L.h*(narrow?.36:.4),topL=C.t-vh;
+  const flare=t=>t<=0?0:t>=1?1:1-Math.pow(1-Math.pow(t,1.7),1.3);
+  keys.push({p:corner(X+xl,y0,-1,0,0),top:Math.min(topL,y0-vh*.42),x:X,floor:0});const topA=Math.min(topL,y0-vh*.42);
+  add(X+W*.24,lerp(y0,yv,.26));const pA=P.length-1;key(lerp(topA,topL,.25),X);add(X+W*(narrow?.42:.44),lerp(y0,yv,.62));add(x0,yv,H0,.2);const pV=P.length-1;key(topL,X,vh*.5);
   for(let q=1;q<=4;q++)add(x0,lerp(yv,C.t,q/4),H0,.2+q*.2);
-  add(x0,(C.t+C.b)/2,H0,1);add(x0,C.b+W*.4,H0,1);
+  add(x0,(C.t+C.b)/2,H0,1);add(x0,C.b+W*.95,H0,1);key(topL,X,vh*1.1);key(topMax,X,0);
 
   // spline, then even spacing
-  const qx=[],qy=[],qh=[],qg=[],qf=[];let px=P[0][0],py=P[0][1],run=0;
+  const qx=[],qy=[],qh=[],qg=[],qf=[];let px=P[0][0],py=P[0][1],run=0;const at=[0];
   const push=(x,y,h,g,f)=>{qx.push(x);qy.push(y);qh.push(h);qg.push(g);qf.push(f)};push(...P[0]);
   for(let i=0;i<P.length-1;i++){
     const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
@@ -106,35 +114,36 @@ function buildPath(){
       const e=Math.hypot(x-px,y-py);run+=e;px=x;py=y;
       while(run>=DS){run-=DS;const w=sm(t);push(x,y,lerp(p1[2],p2[2],w),lerp(p1[3],p2[3],w),t<.5?p1[4]:p2[4])}
     }
+    at[i+1]=qx.length-1;
   }
   n=qx.length;
   const F=()=>new Float32Array(n);rx=F();ry=F();rz=F();rt=F();hw=F();uu=F();kk=F();fl=F();
   d=new Float32Array(n*4);v=new Float32Array(n*4);a=new Float32Array(n*4);
   const blur=(q,r,it)=>{let z=Float64Array.from(q);for(let k=0;k<it;k++){const o=Float64Array.from(z);for(let i=1;i<n-1;i++){const w=Math.min(r,i,n-1-i);let s=0;for(let j=-w;j<=w;j++)s+=z[i+j];o[i]=s/(2*w+1)}z=o}return z};
-  const bx=blur(qx,4,2),by=blur(qy,4,2),bh=blur(qh,8,2).map((h,i)=>i>n/2&&by[i]>yv&&Math.abs(bx[i]-x0)<W*.2?h+(W*1.012-H0)*flare((by[i]-yv)/(C.t-yv)):h),cv=new Float64Array(n);
+  const bx=blur(qx,4,2),by=blur(qy,4,2),bh=blur(qh,8,2).map((h,i)=>i>n/2&&by[i]>yv&&Math.abs(bx[i]-x0)<W*.2?h+(W*1.012-H0)*flare((by[i]-yv)/(C.t-yv)):h),bf=blur(qf,9,2),cv=new Float64Array(n);
   for(let i=1;i<n-1;i++){const ax=bx[i]-bx[i-1],ay=by[i]-by[i-1],cx=bx[i+1]-bx[i],cy=by[i+1]-by[i];cv[i]=Math.atan2(ax*cy-ay*cx,ax*cx+ay*cy)/DS}
   const cs=blur(cv,10,2);
   for(let i=0;i<n;i++){
     const s=i*DS,big=H0*1.7/Math.max(H0*1.7,bh[i]),free=sm((s-40)/260)*(1-qg[i]*.6)*(big<1&&s>800?big*big*(1-qg[i]):1);
-    rx[i]=bx[i];ry[i]=by[i];hw[i]=bh[i]/2;fl[i]=qf[i];
+    rx[i]=bx[i];ry[i]=by[i];hw[i]=bh[i]/2;fl[i]=bf[i];
     // film cannot bend edgewise, so it banks into a turn; between turns it lies in a lazy wave
     rt[i]=clamp(cs[i]*bh[i]*.95,-.72,.72)*sm(s/160)+.2*Math.sin(s/210+.6)*free;
     rz[i]=bh[i]*.22*Math.sin(s/290)*free;
     kk[i]=lerp(52,1500,qg[i]*qg[i]*qg[i]);
     uu[i]=i?uu[i-1]+DS/(ASPECT*(hw[i]+hw[i-1])):0;
   }
-  // intro: enough film leaves the can during the hold for its end to clear the screen
-  let iOff=0;while(iOff<n-1&&!(ry[iOff]>vh+H0*1.5))iOff++;
-  tipU0=1+LEADER;feed=uu[iOff];
-  // after that the film keeps running, slowly, and has stopped by the time the ending comes into view. It stops
-  // with a frame line where the strip is well over half the screen wide; everything past that line is the last frame.
-  endS=clamp(hold+railRun+L.t-vh*.9,hold+1,maxS);
+  // the frame line that ends up where the strip is well over half the screen wide: past it is the last frame,
+  // blank film the contact section prints on, and it is also the leader the whole way down
   let iB=n-1;while(iB>0&&bh[iB-1]>W*.6)iB--;
-  uLast=Math.round(uu[iB]-feed-.0016*(endS-hold));slope=uu[iB]-uLast-feed;
-  // no title cards on the drop, where their words would run down the screen
-  const fr2=BASE.slice(),id=k=>(((uLast-k)%N)+N)%N;
-  for(let k=1,g=9;k<=7;k++)if(!fr2[id(k)].src){while(!fr2[id(g)].src)g+=2;[fr2[id(k)],fr2[id(g)]]=[fr2[id(g)],fr2[id(k)]];g+=2}
-  FR=fr2;
+  tipMat=1+uu[n-1]-uu[iB];
+  let i0=0;while(i0<n-1&&uu[i0]<1.4)i0++;trav0=uu[i0]-tipMat;
+  mixA=uu[at[pA]];mixB=uu[at[pV]];
+  // the score. A stretch lasts as long as the page has to move, or as long as the film needs to run, whichever is more
+  let s=0,q={top:0,x:0,node:i0};track=[[0,0,0,i0]];
+  for(const k of keys){const node=Math.max(q.node,at[k.p]),top=clamp(k.top,q.top,topMax),x=k.x;
+    const cam=top-q.top+Math.abs(x-q.x),film=(node-q.node)*DS/2.3;
+    s+=reduce?cam:Math.max(cam,film,k.floor,1);track.push([s,top,x,node]);q={top,x,node}}
+  maxS=Math.max(1,Math.round(s));track[track.length-1][0]=maxS;
 }
 const railY=()=>(narrow?64:70)+(narrow?clamp(vw*.15,50,72):clamp(vh*.118,72,116))/2;
 const railBottom=()=>{let b=0;for(const c of rail.children)b=Math.max(b,box(c).b);return b};
@@ -142,16 +151,25 @@ function layout(){
   vw=document.documentElement.clientWidth;vh=innerHeight;narrow=vw<=760;
   dpr=Math.min(devicePixelRatio||1,2);
   document.documentElement.style.setProperty('--railtop',Math.round(railY()*2-(narrow?64:70)+(narrow?14:24))+'px');
-  hold=reduce?0:vh*1.1;intro.style.height=vh*1.45+'px';
+  intro.style.height=vh*1.45+'px';
   works.classList.remove('stack');works.style.height='auto';worksTop=box(works).t;
   // on a phone the cards are taller than the screen, and a pinned rail would hide their ends: stack them instead
   stacked=narrow&&railBottom()-worksTop>vh;works.classList.toggle('stack',stacked);
   works.style.height=Math.max(vh,railBottom()-worksTop+24)+'px';
   railRun=stacked?0:Math.max(0,rail.scrollWidth-vw);
-  const total=hold+railRun+page.offsetHeight;document.body.style.height=total+'px';
-  maxS=Math.max(1,total-vh);contactTop=box(contact).t;
-  buildPath();resizeGL();
+  contactTop=box(contact).t;
+  buildPath();document.body.style.height=maxS+vh+'px';resizeGL();
 }
+// where the page, the rail and the loose end are at a scroll position
+const pos={top:0,x:0,u:0};
+function at(s){
+  let a=0,b=track.length-1;while(b-a>1){const m=(a+b)>>1;if(track[m][0]<=s)a=m;else b=m}
+  const p=track[a],q=track[b],t=clamp((s-p[0])/(q[0]-p[0]||1),0,1),e=reduce?t:lerp(t,sm(t),.6);
+  const f=lerp(p[3],q[3],t),i=Math.min(n-2,Math.floor(f));
+  pos.top=lerp(p[1],q[1],e);pos.x=lerp(p[2],q[2],e);pos.u=reduce?uu[n-1]:lerp(uu[i],uu[i+1],f-i);return pos;
+}
+// the first scroll position that shows a page top or a rail x
+function when(c,val){let a=0,b=maxS;for(let i=0;i<24;i++){const m=(a+b)/2,q=at(m);if((c?q.x:q.top)>=val-.5)b=m;else a=m}return Math.ceil(b)}
 
 // ---------- physics ----------
 const SUB=1/240,C2=1000*1000,B2=9000*9000,CT2=800*800;
@@ -195,18 +213,18 @@ let gl=null,prog,U={},vbo,tex,verts=new Float32Array(0),maxNodes=0,ibo;
 const VS=`#version 300 es
 precision highp float;
 layout(location=0) in vec3 aC;layout(location=1) in vec3 aW;layout(location=2) in vec3 aN;layout(location=3) in vec4 aQ; // side, u, flip, half width
-uniform vec2 uView;uniform float uShadow;out float vS,vU,vF,vH;out vec3 vN,vP;
+uniform vec2 uView;uniform float uShadow;out float vS,vU,vH;out vec3 vN,vP;
 void main(){
   float s=aQ.x,h=aQ.w,cup=.07*min(1.,110./h);
   vec3 p=aC+aW*s*h*(1.+.16*uShadow)-aN*s*s*h*cup;            // film base has a slight curl across its width
-  vN=normalize(aN+aW*s*2.*cup);vS=s;vU=aQ.y;vF=aQ.z;vH=h;
+  vN=normalize(aN+aW*s*2.*cup);vS=s;vU=aQ.y;vH=h;
   if(uShadow>.5){float lift=20.+max(0.,p.z)*.6;p.xy+=vec2(.22,.6)*lift*sqrt(h/50.);p.z=-60.;}
   vP=p;float w=(1500.-p.z)/1500.;
   vec2 c=(p.xy-uView*.5)/(uView*.5);gl_Position=vec4(c.x,-c.y,-p.z/4000.*w,w)*(60./h); // scaled by 1/width so holes and photos stay true where the strip widens
 }`;
 const FS=`#version 300 es
 precision highp float;precision highp sampler2DArray;precision highp sampler2D;
-in float vS,vU,vF,vH;in vec3 vN,vP;uniform sampler2DArray uTex;uniform sampler2D uEnd;uniform float uN,uTip,uShadow,uLast;uniform vec2 uView;out vec4 o;
+in float vS,vU,vH;in vec3 vN,vP;uniform sampler2DArray uTex;uniform sampler2D uEnd;uniform float uN,uTip,uShadow,uMix,uF0,uFl[96];uniform vec2 uView;out vec4 o;
 float rbox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 void main(){
   float px=1./max(vH,1.);                                       // one css pixel in half-widths
@@ -220,11 +238,13 @@ void main(){
   float cell=3./8.;vec2 hp=vec2((fract(vU*8.)-.5)*cell,abs(vS)-.875);
   float hole=rbox(hp,vec2(.088,.052),.03);a*=clamp(hole/(px)+.5,0.,1.);
   if(a<.004)discard;
-  float f=floor(vU),lx=vU-f,ly=vS*.5+.5;if(vF>.5){lx=1.-lx;ly=1.-ly;}
+  float f=floor(vU),lx=vU-f,ly=vS*.5+.5,m=mod(f,uN),fl=uFl[int(clamp(f-uF0,0.,95.))];
   vec2 gx=vec2(dFdx(vU),dFdx(vS)*.5),gy=vec2(dFdy(vU),dFdy(vS)*.5);
-  vec4 t=textureGrad(uTex,vec3(lx,ly,mod(f,uN)),gx,gy);if(uTip<1e6&&f>=1.)t=vec4(0.);                                // clear leader ahead of the first frame
-  if(f==uLast-1.)t=textureGrad(uEnd,vec2(lx,ly),gx,gy);           // the big one before the end, at full size
-  float end=step(uLast-.001,vU);if(end>.5)t=vec4(0.);              // the last frame: the page prints on it
+  // photos stay the right way up on runs in both directions: each one dissolves to its other way up while it is in the margin
+  vec4 t=vec4(0.);if(fl<.999)t=textureGrad(uTex,vec3(lx,ly,m),gx,gy);
+  if(fl>.001)t=mix(t,textureGrad(uTex,vec3(1.-lx,1.-ly,m),gx,gy),fl);
+  if(f==0.&&uMix>.001)t=mix(t,textureGrad(uEnd,vec2(lx,ly),gx,gy),uMix); // the big one before the end, at full size
+  float end=step(.9995,vU);if(end>.5)t=vec4(0.);                    // the last frame: the page prints on it
   vec3 col=mix(vec3(.075,.06,.05),t.rgb,t.a);
   vec3 N=normalize(vN),V=normalize(vec3(uView*.5-vP.xy,1500.-vP.z)),L=normalize(vec3(-.35,-.6,.95));
   float dif=max(dot(N,L),0.);col*=.36+.78*dif;float wide=clamp(140./vH,.25,1.);
@@ -240,7 +260,7 @@ function initGL(){
   const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x};
   prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){console.error('film strip shader',gl.getProgramInfoLog(prog),gl.getShaderInfoLog(gl.getAttachedShaders(prog)[1]));gl=null;return false}
-  gl.useProgram(prog);for(const k of ['uView','uShadow','uTex','uN','uTip','uLast','uEnd'])U[k]=gl.getUniformLocation(prog,k);
+  gl.useProgram(prog);for(const k of ['uView','uShadow','uTex','uN','uTip','uMix','uF0','uFl','uEnd'])U[k]=gl.getUniformLocation(prog,k);
   vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
   let off=0;[3,3,3,4].forEach((c,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,c,gl.FLOAT,false,FLOATS*4,off*4);off+=c});
   ibo=gl.createBuffer();maxNodes=0;
@@ -260,6 +280,7 @@ function resizeGL(){
     const ix=new Uint32Array((n-1)*(CROSS-1)*6);let q=0;for(let i=0;i<n-1;i++)for(let c=0;c<CROSS-1;c++){const p=i*CROSS+c;ix[q++]=p;ix[q++]=p+CROSS;ix[q++]=p+1;ix[q++]=p+1;ix[q++]=p+CROSS;ix[q++]=p+CROSS+1}
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW)}
 }
+const flips=new Float32Array(96);
 function drawFilm(cx,cy,travel,tip){
   if(!gl)return;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   let l=lo,h=hi;while(h>l&&uu[h-1]>tip)h--;if(h-l<1)return;
@@ -279,7 +300,11 @@ function drawFilm(cx,cy,travel,tip){
     }
   }
   gl.bufferSubData(gl.ARRAY_BUFFER,0,verts,0,q);
-  const count=(h-l)*(CROSS-1)*6;gl.uniform1f(U.uTip,tip-travel);gl.uniform1f(U.uLast,uLast);
+  const count=(h-l)*(CROSS-1)*6;gl.uniform1f(U.uTip,tip-travel);gl.uniform1f(U.uMix,sm((travel+.5-mixA)/(mixB-mixA)));
+  // which way up each frame is, taken at its middle
+  const f0=Math.floor(uu[l]-travel);let w=l;while(w>0&&uu[w]>f0+.5+travel)w--;
+  for(let k=0;k<96;k++){const c=f0+k+.5+travel;while(w<n-1&&uu[w]<c)w++;flips[k]=fl[w]}
+  gl.uniform1f(U.uF0,f0);gl.uniform1fv(U.uFl,flips);
   gl.disable(gl.DEPTH_TEST);gl.uniform1f(U.uShadow,1);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
   gl.enable(gl.DEPTH_TEST);gl.uniform1f(U.uShadow,0);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
 }
@@ -332,16 +357,15 @@ function wantFrames(travel){
 }
 
 // ---------- the one clock ----------
-let S=scrollY,Sv=0,trav=0,travV=0,raf=0,then=0,lastTop=0,lastX=0,camVx=0,camVy=0,lastNow=-1,fresh=true;
-const travelFor=s=>{if(s<=hold)return feed*(hold?s/hold:1);const p=clamp((s-hold)/(endS-hold),0,1),e=Math.max(0,p-.8);return feed+slope*(p-e*e*2.5)/.9};
+let S=scrollY,Sv=0,trav=0,travV=0,raf=0,then=0,lastTop=0,lastX=0,camVx=0,camVy=0,lastNow=-1,lastInk=-1,fresh=true;
 function tick(now){
   raf=0;const dt=then?clamp((now-then)/1000,.001,.05):1/60;then=now;
   const goal=clamp(scrollY,0,maxS);
   if(reduce||fresh){S=goal;Sv=0}
   else{const w=coarse?34:19,x=S-goal,k=(Sv+w*x)*dt,e=Math.exp(-w*dt);Sv=(Sv-w*k)*e;S=goal+(x+k)*e;if(Math.abs(S-goal)<.05&&Math.abs(Sv)<2){S=goal;Sv=0}}
-  const t=Math.max(0,S-hold),x=railAt(t),top=t-x;
+  const {top,x,u}=at(S);
   // film transport has weight: it lags a flick of the wheel, then coasts and settles
-  const tg=travelFor(S);
+  const tg=u-tipMat;
   if(reduce||fresh){trav=tg;travV=0}
   else{const w=11,z=.82,m=4,h=dt/m;for(let i=0;i<m;i++){travV+=(w*w*(tg-trav)-2*z*w*travV)*h;trav+=travV*h}}
   if(fresh){lastTop=top;lastX=x}
@@ -357,9 +381,10 @@ function tick(now){
     document.body.classList.toggle('onfilm',contactTop-top<vh*.45); // the nav drops its pale bar over the dark film
     dispatchEvent(new Event('pagemove'));
   }
-  if(window.__can)window.__can.pay(trav*ASPECT*hw[0]*2);
+  if(window.__can)window.__can.pay((trav-trav0)*ASPECT*hw[0]*2);
+  const ink=reduce?1:sm((trav+tipMat-uu[n-1]+.45)/.35);if(ink!==lastInk){lastInk=ink;contact.style.opacity=ink} // words need film under them
   wantFrames(trav);
-  drawFilm(x,top,trav,S>=hold*.985?1e9:tipU0+trav);
+  drawFilm(x,top,trav,trav+tipMat);
   if(S!==goal||Math.abs(tg-trav)>.0008||Math.abs(travV)>.004||energy>1.2||ready.length||Math.hypot(ptr.vx,ptr.vy)>2)raf=requestAnimationFrame(tick);
   else{then=0;camVx=camVy=0}
 }
@@ -374,10 +399,9 @@ if(!coarse&&!reduce)addEventListener('pointermove',e=>{const dx=e.clientX-ptr.x,
 
 // ---------- links: the page is moved by transform, so the browser cannot scroll to an anchor itself ----------
 function scrollFor(el){
-  const card=el.closest('.rail>*');if(card&&stacked)return clamp(hold+box(card).t-90,0,maxS);if(card)return hold+worksTop+clamp(box(card).x-Math.max(28,(vw-1124)/2),0,railRun);
-  if(el.id==='top')return 0;
-  const t=box(el).t-(el.id==='contact'?0:el.tagName==='SECTION'?200-parseFloat(getComputedStyle(el).paddingTop):vh*.3);
-  return clamp(hold+t+(t>worksTop?railRun:0),0,maxS);
+  const card=el.closest('.rail>*');if(card)return stacked?when(0,box(card).t-90):Math.max(when(0,worksTop),when(1,clamp(box(card).x-Math.max(28,(vw-1124)/2),0,railRun)));
+  if(el.id==='top')return 0;if(el.closest('#contact'))return maxS;
+  return clamp(when(0,box(el).t-(el.tagName==='SECTION'?200-parseFloat(getComputedStyle(el).paddingTop):vh*.3)),0,maxS);
 }
 function goTo(el,smooth){scrollTo({top:scrollFor(el),behavior:smooth&&!reduce?'smooth':'instant'})}
 document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('a[href^="#"]');if(!l||e.metaKey||e.ctrlKey)return;const el=document.getElementById(l.hash.slice(1));
@@ -405,6 +429,6 @@ if(window.ResizeObserver)new ResizeObserver(later).observe(page);
 const go=()=>{if(!fontsIn){fontsIn=true;relayout();wake()}};
 if(document.fonts)Promise.all([document.fonts.load('600 16px Inter'),document.fonts.load('italic 400 40px "Instrument Serif"')]).then(go,go);
 setTimeout(go,2500);
-window.__film={get lo(){return lo},get hi(){return hi},get n(){return n},get idle(){return !raf},get energy(){return energy},get max(){return maxS},get hold(){return hold},
+window.__film={get lo(){return lo},get hi(){return hi},get n(){return n},get idle(){return !raf},get energy(){return energy},get max(){return maxS},get track(){return track},get tip(){const u=trav+tipMat;let i=0;while(i<n-1&&uu[i]<u)i++;return[rx[i]+d[i*4]-lastX,ry[i]+d[i*4+1]-lastTop,hw[i]]},get trav(){return trav},
   get pts(){const o=[];for(let i=lo;i<=hi;i+=4)o.push([rx[i]+d[i*4]-lastX,ry[i]+d[i*4+1]-lastTop,hw[i]*Math.cos(rt[i]+d[i*4+3])]);return o}};
 })();
