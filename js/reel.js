@@ -28,7 +28,7 @@ const PHOTO_COUNT=55,CARD_EVERY=8;
 const CARDS=[{bg:'#d97757',k:'H2O.AI',b:'Senior Engineer, QA',fg:'#101010'},{bg:'#101010',k:'SINCE 2020',b:'7 years',fg:'#f6d9c8'},
  {bg:'#f6d9c8',k:'BANKS',b:'TD Bank, CBA',fg:'#101010'},{bg:'#d97757',k:'AGENTS',b:'Tested before they ship',fg:'#101010'},{bg:'#101010',k:'CLOUDS',b:'AWS Azure GCP',fg:'#f6d9c8'},
  {bg:'#f6d9c8',k:'BECOMING',b:'A life planner',fg:'#101010'},{bg:'#d97757',k:'CLAUDE',b:'Certified Architect',fg:'#101010'}];
-const BASE=[{src:'assets/munish-portrait.jpg'}];
+const BASE=[];
 for(let i=1,c=0;i<=PHOTO_COUNT;i++){BASE.push({src:'assets/film/'+String(i).padStart(2,'0')+'.webp'});if(i%CARD_EVERY===0&&c<CARDS.length)BASE.push(CARDS[c++])}
 const N=BASE.length,LEADER=.62,ASPECT=1.5; // one frame is 1.5 strip-widths long
 let FR=BASE.slice();
