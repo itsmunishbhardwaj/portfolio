@@ -16,3 +16,5 @@ they appear on the strip.
 - Source: the two photo messages he sent on 13 December 2026. The first had 32 different photos;
   the second had 32 attachments of which 24 were different, and one of those 24 was already the
   last photo of the first send, so 23 were new.
+- `assets/film/end.webp` is the big upright frame just before the contact section: a 600x900 crop of
+  `36-*.jpg`.

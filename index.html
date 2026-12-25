@@ -266,30 +266,32 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
 .end-after{max-width:760px;margin:90px auto 0;padding:56px 24px 48px;text-align:center}
 .end-after h3{margin:0 0 14px;font:600 13px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7a6a58}
 .end-after p{margin:0;font:400 19px/1.7 'Homemade Apple',cursive;color:#3a2f24}
-.end-strip{padding:0!important;margin:0!important;background:#14100b;border-radius:40px 40px 0 0;overflow:hidden;color:#d8d3c9;font-family:Inter,sans-serif}
-.end-holes{height:20px;margin:24px 0 0;background:repeating-linear-gradient(90deg,#d8d3c9 0 28px,transparent 28px 46px);background-position:-6px 0}
-.end-holes.b{margin:0 0 20px}
-.end-edge{display:flex;gap:46px;white-space:nowrap;overflow:hidden;padding:16px 12px;font:600 12px Inter,sans-serif;letter-spacing:.2em;color:#d9893f}
-.end-frame{max-width:1000px;margin:8px auto;background:#0c0a07;border-radius:16px;padding:56px 56px 40px;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
-.end-frame h2{margin:0;font:700 44px/1.05 Inter,sans-serif;letter-spacing:-.01em;color:#d8d3c9}
-.end-frame h2 em{display:block;font:italic 400 104px/1 'Instrument Serif',serif;color:#d9893f;letter-spacing:0;margin-top:6px}
-.end-t{margin:0 0 22px;font:600 19px/1.45 Inter,sans-serif;color:#d9893f}
+/* the last frame of the film: the strip behind it is drawn by js/reel.js and is exactly as wide as the page */
+.end-strip{padding:0!important;margin:0!important;color:#d8d3c9;font-family:Inter,sans-serif;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.nofilm .end-strip{background:#14100b}
+.end-edge{position:absolute;top:0;bottom:0;display:flex;gap:64px;white-space:nowrap;overflow:hidden;writing-mode:vertical-rl;font:600 13px/1 Inter,sans-serif;letter-spacing:.2em;color:#d9893f}
+.end-edge.l{left:10.6vw}.end-edge.r{right:10.6vw}
+.end-frame{margin:84px 14vw 0;flex:1 0 auto;background:#0c0a07;border-radius:16px;padding:48px clamp(28px,5vw,84px);display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(28px,4vw,72px);align-items:center}
+.end-frame h2{margin:0;font:700 clamp(34px,3.3vw,60px)/1.05 Inter,sans-serif;letter-spacing:-.01em;color:#d8d3c9}
+.end-frame h2 em{display:block;font:italic 400 clamp(80px,10vw,190px)/1 'Instrument Serif',serif;color:#d9893f;letter-spacing:0;margin-top:6px}
+.end-t{margin:0 0 22px;font:600 clamp(17px,1.35vw,26px)/1.45 Inter,sans-serif;color:#d9893f}
 .end-btn{display:block;background:#d9893f;color:#14100b;border-radius:11px;padding:15px 12px;text-align:center;font:600 15px Inter,sans-serif;letter-spacing:.08em;text-decoration:none;text-transform:uppercase}
 .end-btn:hover{opacity:.9}
 .end-ic{display:flex;justify-content:space-between;margin-top:30px}.end-ic svg{width:34px;height:34px;display:block}
 .end-ic a path,.end-ic a rect{fill:#e6e6e4;stroke:none}.end-ic a:nth-child(n+3) path,.end-ic a:nth-child(n+3) rect{fill:none;stroke:#e6e6e4;stroke-width:1.8;stroke-linejoin:round}
 .end-ic a:hover{opacity:.8}.end-ic a:focus-visible,.end-btn:focus-visible{outline:2px solid #d9893f;outline-offset:3px}
-.end-foot{display:flex;justify-content:space-between;max-width:1000px;margin:0 auto;padding:18px 56px 6px;font:600 12px Inter,sans-serif;color:#a89f90}
-@media(max-width:900px){.end-frame{display:block;margin:8px 14px;padding:30px 22px 22px}.end-frame h2{font-size:30px}.end-frame h2 em{font-size:80px}.end-t{margin:18px 0 20px;font-size:18px}.end-after{margin-top:60px;padding:40px 22px 32px}.end-after p{font-size:17px}.end-strip{border-radius:28px 28px 0 0}.end-holes{background:repeating-linear-gradient(90deg,#d8d3c9 0 22px,transparent 22px 40px)}.end-edge{gap:30px;padding:12px}.end-foot{flex-direction:column;gap:6px;padding:16px 22px 6px}}
+.end-foot{display:flex;justify-content:space-between;gap:16px;margin:0 14vw;padding:18px 6px 22px;font:600 12px Inter,sans-serif;color:#a89f90}
+@media(max-width:900px){.end-edge{display:none}.end-frame{margin:76px 11.5vw 0;padding:30px 20px 24px;grid-template-columns:1fr;align-content:center;gap:30px}.end-frame h2{font-size:28px}.end-frame h2 em{font-size:clamp(62px,18.5vw,110px)}.end-t{margin:0 0 20px;font-size:17px}.end-btn{font-size:13px;letter-spacing:.05em}.end-foot{margin:0 11.5vw;flex-direction:column;gap:4px}.end-after{padding:40px 22px 32px}.end-after p{font-size:17px}}
 /* film roll-out branch */
 .tl .job+.job{margin-top:150px}
-#cases{padding-top:210px}#work{padding-top:200px}#about{padding-top:210px}.skills{margin-top:200px}.end-after{margin-top:150px}
+#cases{padding-top:210px}#work{padding-top:200px}#about{padding-top:210px}.skills{margin-top:200px}.end-after{margin-top:110px}
 html,body{overflow-x:clip}
 .intro{height:145vh}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 #reel{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 main,.wrap,.land,.end-after{position:relative;z-index:2}
-.land{height:680px}
+.land{height:max(900px,128vh)}
+@media(max-width:760px){.land{height:104vh}}
 /* the reference model: the page is fixed and moved by transform, so a section can hold the scroll while
    its rail travels sideways, then hand the scroll back */
 #page{position:fixed;top:0;left:0;width:100%;will-change:transform}
@@ -302,7 +304,8 @@ main,.wrap,.land,.end-after{position:relative;z-index:2}
 .rail .case .ev{padding-top:14px;font-size:13.5px;color:var(--mut)}.rail .ev a{color:var(--cl2)}
 @media(max-width:760px){.rail{gap:14px}.rail .case{width:86vw}.stack .rail{flex-direction:column;width:auto;padding-left:20px;padding-right:20px}.stack .rail .case{width:auto;padding:26px 22px}}
 @media(min-width:761px) and (max-height:860px){.rail .case{width:min(700px,58vw);padding:20px 28px}.rail .case h3{font-size:21px;margin:6px 0}.rail dl{margin-top:8px}.rail dt{margin-top:8px}.rail dd{font-size:14px;line-height:1.42}}
-.end-strip{position:relative;z-index:2;transform-origin:50% 0;will-change:transform}
+.end-strip{position:relative;z-index:2}
+body.scrolled.onfilm header.top::before{opacity:0}
 .scrollhint{position:fixed;left:0;right:0;bottom:7vh;text-align:center;z-index:4;font:italic 400 26px 'Instrument Serif',serif;color:#4a4a4c;pointer-events:none;transition:opacity .2s}
 header.top{transition:opacity .3s}
 body.atstart header.top{opacity:0;pointer-events:none}
@@ -435,8 +438,7 @@ body.scrolled header.top::before{opacity:1}
 </div>
 <section class="end-after" aria-label="Why a film strip"><h3>Why a film strip?</h3><p>I love filmmaking, and I wanted to bring that personality into my technical showcase.</p></section>
 <div class="land" aria-hidden="true"></div>
-<section class="end-strip" id="contact" aria-label="Contact"><div class="end-holes" aria-hidden="true"></div>
-<div class="end-edge" aria-hidden="true"><span>MUNISH 400</span><span>&gt; 11</span><span>SAFETY FILM</span><span>11A &gt;</span><span>MUNISH 400</span><span>&gt; 12</span><span>SAFETY FILM</span><span>12A &gt;</span></div>
+<section class="end-strip" id="contact" aria-label="Contact"><div class="end-edge l" aria-hidden="true"><span>MUNISH 400</span><span>&gt; 11</span><span>SAFETY FILM</span><span>11A &gt;</span><span>MUNISH 400</span><span>&gt; 12</span><span>SAFETY FILM</span><span>12A &gt;</span></div>
 <div class="end-frame"><h2>Tell me what you're<em>building?</em></h2>
 <div><p class="end-t">Thirty minutes. I'll walk through how I'd make your agent safe to put in front of a customer.</p>
 <a class="end-btn" href="https://calendly.com/iammunishbhardwaj/30min">Book 30 minutes with me &gt;</a><div class="end-ic"><a href="https://www.linkedin.com/in/itsmunishbhardwaj" aria-label="LinkedIn profile"><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -493,8 +495,7 @@ body.scrolled header.top::before{opacity:1}
           
            fill="none" stroke="#e6e6e4" stroke-width="1.8" stroke-linejoin="round" />
       </svg></a></div></div></div>
-<div class="end-edge" aria-hidden="true"><span>&gt; 11</span><span>SAFETY FILM</span><span>11A &gt;</span><span>MUNISH 400</span><span>&gt; 12</span><span>SAFETY FILM</span><span>12A &gt;</span></div>
-<div class="end-holes b" aria-hidden="true"></div>
+<div class="end-edge r" aria-hidden="true"><span>&gt; 11</span><span>SAFETY FILM</span><span>11A &gt;</span><span>MUNISH 400</span><span>&gt; 12</span><span>SAFETY FILM</span><span>12A &gt;</span></div>
 <footer class="end-foot"><span>&copy; 2026 Munish Bhardwaj</span><span>Remote, India &middot; overlaps US Pacific hours</span></footer></section>
 </div>
 </main>

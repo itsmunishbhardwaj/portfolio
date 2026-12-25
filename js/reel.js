@@ -45,7 +45,7 @@ const DS=12;
 let n=0,H0=76;
 let rx,ry,rz,rt,hw,uu,kk,fl;            // rest position, twist, half width, film coordinate in frames, stiffness, flip
 let d,v,a;                              // displacement, velocity, acceleration: [x,y,z,twist] per node
-let feed=0,slope=0,tipU0=0;
+let feed=0,slope=0,tipU0=0,endS=1,uLast=1e6;
 function buildPath(){
   const W=vw,m=window.__mouth||{x:W*.56,y:vh*.5,h:narrow?80:160};
   const Hm=m.h*1.0;H0=narrow?clamp(W*.15,50,72):clamp(vh*.118,72,116);
@@ -60,6 +60,7 @@ function buildPath(){
   // cross the page inside a clear band, leave it, turn round off screen, come back lower down
   const turn=(y1,y2,h,f0)=>{const s=side,ex=X+(s>0?W+out:-out),r=clamp((y2-y1)/2,H0*.8,H0*2.6);
     add(ex+s*r*.75,y1+(y2-y1)*.18,h,1,f0);add(ex+s*r,(y1+y2)/2,h,1,f0?0:1);add(ex+s*r*.75,y1+(y2-y1)*.82,h,1,f0?0:1)};
+  const flare=t=>t<=0?0:t>=1?1:1-Math.pow(1-Math.pow(t,1.7),1.3);
   const cross=(t,b)=>{const c=(t+b)/2,am=clamp((b-t-H0)/2-8,0,narrow?26:44),f=side>0?1:0,at=q=>X+(side>0?W*(1-q):W*q);
     const y0=c-am;turn(last,y0,H0,f?0:1);
     add(X+(side>0?W+out:-out),y0,H0,1,f);add(at(.27),c+am*.55,H0,0,f);add(at(.64),c-am*.5,H0,0,f);
@@ -80,16 +81,18 @@ function buildPath(){
   for(let i=1;i<jobs.length;i++)cross(box(jobs[i-1]).b,box(jobs[i].firstElementChild).t);
   cross(box(jobs[jobs.length-1]).b,box($('#about .about')).t);
   cross(box($('#about .about')).b,box($('.skills')).t);
-  cross(box($('.skills')).b,box($('.end-after h3')).t);
-  // landing: the strip comes toward the viewer and settles just above the contact frame
-  const L=box(land),HL=narrow?W*.44:clamp(W*.21,190,330),yl=L.b-HL*.5-46,f=side>0?1:0,o2=HL*1.1;
-  turn(last,L.t+H0*1.4,H0*1.05,f?0:1);
-  const at=q=>X+(side>0?W*(1-q):W*q);
-  add(at(-.12),L.t+H0*1.4,H0*1.1,1,f);add(at(.2),lerp(L.t,yl,.78),lerp(H0,HL,.62),0,f);
-  add(at(.5),yl,HL,.4,f);const iMid=P.length-1;add(at(.8),yl+6,HL*1.06,.3,f);add(side>0?X-o2:X+W+o2,yl-10,HL*1.1,1,f);add(side>0?X-o2*3:X+W+o2*3,yl-10,HL*1.1,1,f);
+  // the last run always comes in from the left, so take the lane above the closing note only if that leads there
+  if(side>0)cross(box($('.skills')).b,box($('.end-after h3')).t);
+  // ending: in from the left, over the top, then straight down the middle, widening as it falls toward the
+  // viewer until it is the whole screen. The contact section is printed on the last frame.
+  const L=box(land),C=box(contact),x0=X+W/2,y0=L.t+H0*.7,yv=L.t+L.h*(narrow?.36:.4);
+  turn(last,y0,H0,0);add(X-out,y0,H0,1);
+  add(X+W*.2,lerp(y0,yv,.26),H0,0);add(X+W*(narrow?.42:.44),lerp(y0,yv,.62),H0,0);add(x0,yv,H0,.2);
+  for(let q=1;q<=4;q++)add(x0,lerp(yv,C.t,q/4),H0,.2+q*.2);
+  add(x0,(C.t+C.b)/2,H0,1);add(x0,C.b+W*.4,H0,1);
 
   // spline, then even spacing
-  const qx=[],qy=[],qh=[],qg=[],qf=[];let px=P[0][0],py=P[0][1],run=0,midAt=0;
+  const qx=[],qy=[],qh=[],qg=[],qf=[];let px=P[0][0],py=P[0][1],run=0;
   const push=(x,y,h,g,f)=>{qx.push(x);qy.push(y);qh.push(h);qg.push(g);qf.push(f)};push(...P[0]);
   for(let i=0;i<P.length-1;i++){
     const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
@@ -103,17 +106,16 @@ function buildPath(){
       const e=Math.hypot(x-px,y-py);run+=e;px=x;py=y;
       while(run>=DS){run-=DS;const w=sm(t);push(x,y,lerp(p1[2],p2[2],w),lerp(p1[3],p2[3],w),t<.5?p1[4]:p2[4])}
     }
-    if(i+1===iMid)midAt=qx.length-1;
   }
   n=qx.length;
   const F=()=>new Float32Array(n);rx=F();ry=F();rz=F();rt=F();hw=F();uu=F();kk=F();fl=F();
   d=new Float32Array(n*4);v=new Float32Array(n*4);a=new Float32Array(n*4);
   const blur=(q,r,it)=>{let z=Float64Array.from(q);for(let k=0;k<it;k++){const o=Float64Array.from(z);for(let i=1;i<n-1;i++){const w=Math.min(r,i,n-1-i);let s=0;for(let j=-w;j<=w;j++)s+=z[i+j];o[i]=s/(2*w+1)}z=o}return z};
-  const bx=blur(qx,4,2),by=blur(qy,4,2),bh=blur(qh,8,2),cv=new Float64Array(n);
+  const bx=blur(qx,4,2),by=blur(qy,4,2),bh=blur(qh,8,2).map((h,i)=>i>n/2&&by[i]>yv&&Math.abs(bx[i]-x0)<W*.2?h+(W*1.012-H0)*flare((by[i]-yv)/(C.t-yv)):h),cv=new Float64Array(n);
   for(let i=1;i<n-1;i++){const ax=bx[i]-bx[i-1],ay=by[i]-by[i-1],cx=bx[i+1]-bx[i],cy=by[i+1]-by[i];cv[i]=Math.atan2(ax*cy-ay*cx,ax*cx+ay*cy)/DS}
   const cs=blur(cv,10,2);
   for(let i=0;i<n;i++){
-    const s=i*DS,free=sm((s-40)/260)*(1-qg[i]*.6);
+    const s=i*DS,big=H0*1.7/Math.max(H0*1.7,bh[i]),free=sm((s-40)/260)*(1-qg[i]*.6)*(big<1&&s>800?big*big*(1-qg[i]):1);
     rx[i]=bx[i];ry[i]=by[i];hw[i]=bh[i]/2;fl[i]=qf[i];
     // film cannot bend edgewise, so it banks into a turn; between turns it lies in a lazy wave
     rt[i]=clamp(cs[i]*bh[i]*.95,-.72,.72)*sm(s/160)+.2*Math.sin(s/210+.6)*free;
@@ -124,11 +126,14 @@ function buildPath(){
   // intro: enough film leaves the can during the hold for its end to clear the screen
   let iOff=0;while(iOff<n-1&&!(ry[iOff]>vh+H0*1.5))iOff++;
   tipU0=1+LEADER;feed=uu[iOff];
-  // after that the film keeps running, slowly, and stops with a frame centred over the contact box
-  const rough=feed+.0016*(maxS-hold),mid=uu[midAt]-rough,fr=Math.round(mid-.5);
-  slope=(uu[midAt]-(fr+.5)-feed)/Math.max(1,maxS-hold);
-  const at0=((fr%N)+N)%N,fr2=BASE.slice();
-  if(fr2[at0].src){const c=fr2.findIndex(f=>f.k==='AGENTS');[fr2[c],fr2[at0]]=[fr2[at0],fr2[c]]}
+  // after that the film keeps running, slowly, and has stopped by the time the ending comes into view. It stops
+  // with a frame line where the strip is well over half the screen wide; everything past that line is the last frame.
+  endS=clamp(hold+railRun+L.t-vh*.9,hold+1,maxS);
+  let iB=n-1;while(iB>0&&bh[iB-1]>W*.6)iB--;
+  uLast=Math.round(uu[iB]-feed-.0016*(endS-hold));slope=uu[iB]-uLast-feed;
+  // no title cards on the drop, where their words would run down the screen
+  const fr2=BASE.slice(),id=k=>(((uLast-k)%N)+N)%N;
+  for(let k=1,g=9;k<=7;k++)if(!fr2[id(k)].src){while(!fr2[id(g)].src)g+=2;[fr2[id(k)],fr2[id(g)]]=[fr2[id(g)],fr2[id(k)]];g+=2}
   FR=fr2;
 }
 const railY=()=>(narrow?64:70)+(narrow?clamp(vw*.15,50,72):clamp(vh*.118,72,116))/2;
@@ -192,16 +197,16 @@ precision highp float;
 layout(location=0) in vec3 aC;layout(location=1) in vec3 aW;layout(location=2) in vec3 aN;layout(location=3) in vec4 aQ; // side, u, flip, half width
 uniform vec2 uView;uniform float uShadow;out float vS,vU,vF,vH;out vec3 vN,vP;
 void main(){
-  float s=aQ.x,h=aQ.w,cup=.07;
+  float s=aQ.x,h=aQ.w,cup=.07*min(1.,110./h);
   vec3 p=aC+aW*s*h*(1.+.16*uShadow)-aN*s*s*h*cup;            // film base has a slight curl across its width
   vN=normalize(aN+aW*s*2.*cup);vS=s;vU=aQ.y;vF=aQ.z;vH=h;
   if(uShadow>.5){float lift=20.+max(0.,p.z)*.6;p.xy+=vec2(.22,.6)*lift*sqrt(h/50.);p.z=-60.;}
   vP=p;float w=(1500.-p.z)/1500.;
-  vec2 c=(p.xy-uView*.5)/(uView*.5);gl_Position=vec4(c.x,-c.y,-p.z/4000.*w,w);
+  vec2 c=(p.xy-uView*.5)/(uView*.5);gl_Position=vec4(c.x,-c.y,-p.z/4000.*w,w)*(60./h); // scaled by 1/width so holes and photos stay true where the strip widens
 }`;
 const FS=`#version 300 es
-precision highp float;precision highp sampler2DArray;
-in float vS,vU,vF,vH;in vec3 vN,vP;uniform sampler2DArray uTex;uniform float uN,uTip,uShadow;uniform vec2 uView;out vec4 o;
+precision highp float;precision highp sampler2DArray;precision highp sampler2D;
+in float vS,vU,vF,vH;in vec3 vN,vP;uniform sampler2DArray uTex;uniform sampler2D uEnd;uniform float uN,uTip,uShadow,uLast;uniform vec2 uView;out vec4 o;
 float rbox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 void main(){
   float px=1./max(vH,1.);                                       // one css pixel in half-widths
@@ -218,11 +223,13 @@ void main(){
   float f=floor(vU),lx=vU-f,ly=vS*.5+.5;if(vF>.5){lx=1.-lx;ly=1.-ly;}
   vec2 gx=vec2(dFdx(vU),dFdx(vS)*.5),gy=vec2(dFdy(vU),dFdy(vS)*.5);
   vec4 t=textureGrad(uTex,vec3(lx,ly,mod(f,uN)),gx,gy);if(uTip<1e6&&f>=1.)t=vec4(0.);                                // clear leader ahead of the first frame
+  if(f==uLast-1.)t=textureGrad(uEnd,vec2(lx,ly),gx,gy);           // the big one before the end, at full size
+  float end=step(uLast-.001,vU);if(end>.5)t=vec4(0.);              // the last frame: the page prints on it
   vec3 col=mix(vec3(.075,.06,.05),t.rgb,t.a);
   vec3 N=normalize(vN),V=normalize(vec3(uView*.5-vP.xy,1500.-vP.z)),L=normalize(vec3(-.35,-.6,.95));
-  float dif=max(dot(N,L),0.);col*=.36+.78*dif;
+  float dif=max(dot(N,L),0.);col*=.36+.78*dif;float wide=clamp(140./vH,.25,1.);
   // a softbox reflected in the gloss: it stays with the room, so it slides along the film as it moves
-  vec3 R=reflect(-V,N);float g=(R.x*.75-R.y*.8-.16)/.13;col+=vec3(1.,.97,.92)*(.15*exp(-g*g)+.5*pow(max(dot(R,L),0.),70.));
+  vec3 R=reflect(-V,N);float g=(R.x*.75-R.y*.8-.16)/.13;col+=wide*vec3(1.,.97,.92)*(.15*exp(-g*g)+.5*pow(max(dot(R,L),0.),70.));
   col+=.10*exp(-abs(hole)/(px*1.3))*vec3(1.,.9,.8);              // cut edge of the hole catches light
   col*=1.-.35*smoothstep(.93,1.,abs(vS));
   o=vec4(col*a,a);
@@ -233,13 +240,16 @@ function initGL(){
   const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x};
   prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){console.error('film strip shader',gl.getProgramInfoLog(prog),gl.getShaderInfoLog(gl.getAttachedShaders(prog)[1]));gl=null;return false}
-  gl.useProgram(prog);for(const k of ['uView','uShadow','uTex','uN','uTip'])U[k]=gl.getUniformLocation(prog,k);
+  gl.useProgram(prog);for(const k of ['uView','uShadow','uTex','uN','uTip','uLast','uEnd'])U[k]=gl.getUniformLocation(prog,k);
   vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
   let off=0;[3,3,3,4].forEach((c,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,c,gl.FLOAT,false,FLOATS*4,off*4);off+=c});
   ibo=gl.createBuffer();maxNodes=0;
   tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,LEVELS,gl.RGBA8,CELL_W,CELL_H,N);
   const P=gl.texParameteri.bind(gl,gl.TEXTURE_2D_ARRAY);P(gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);P(gl.TEXTURE_MAG_FILTER,gl.LINEAR);P(gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);P(gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)P(an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  // unit 1: the frame before the end is shown hundreds of pixels wide, so it gets a texture of its own
+  gl.uniform1i(U.uEnd,1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.activeTexture(gl.TEXTURE0);endHeld=false;
   gl.uniform1f(U.uN,N);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);
   held.fill(null);return true;
 }
@@ -269,7 +279,7 @@ function drawFilm(cx,cy,travel,tip){
     }
   }
   gl.bufferSubData(gl.ARRAY_BUFFER,0,verts,0,q);
-  const count=(h-l)*(CROSS-1)*6;gl.uniform1f(U.uTip,tip-travel);
+  const count=(h-l)*(CROSS-1)*6;gl.uniform1f(U.uTip,tip-travel);gl.uniform1f(U.uLast,uLast);
   gl.disable(gl.DEPTH_TEST);gl.uniform1f(U.uShadow,1);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
   gl.enable(gl.DEPTH_TEST);gl.uniform1f(U.uShadow,0);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
 }
@@ -296,9 +306,21 @@ function paint(i,img){
   for(let k=0;k<LEVELS;k++){const m=mips[k].canvas;if(k){mips[k].imageSmoothingQuality='high';mips[k].drawImage(mips[k-1].canvas,0,0,m.width,m.height)}
     gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,k,0,0,i,m.width,m.height,1,gl.RGBA,gl.UNSIGNED_BYTE,m)}
 }
+// The strip hangs straight down there, so this photo is turned a quarter to stand upright on it.
+let endHeld=false;
+function wantEnd(){
+  if(endHeld||!fontsIn)return;endHeld=true;const im=new Image();im.src='assets/film/end.webp';
+  im.decode().then(()=>{if(!gl)return;const c=document.createElement('canvas'),H=coarse?768:1024,W=H*ASPECT;c.width=W;c.height=H;const g=c.getContext('2d');
+    g.fillStyle='#14100c';g.fillRect(0,0,W,H);const y=H*.12,h=H-2*y,x=W*.014,w=W-2*x;
+    g.beginPath();g.roundRect?g.roundRect(x,y,w,h,H*.026):g.rect(x,y,w,h);g.clip();
+    const k=Math.max(h/im.width,w/im.height),iw=im.width*k,ih=im.height*k;
+    g.setTransform(0,-1,1,0,0,H);g.drawImage(im,(H-iw)/2,x+(w-ih)*.3,iw,ih);
+    gl.activeTexture(gl.TEXTURE1);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.activeTexture(gl.TEXTURE0);wake()}).catch(()=>{});
+}
 // nearest to the screen first, a few requests at a time
 function wantFrames(travel){
-  if(!gl||!fontsIn)return;
+  if(!gl||!fontsIn)return;wantEnd();
   if(ready.length){const r=ready.shift();if(FR[r.i]===r.f){paint(r.i,r.img)}else held[r.i]=null;if(r.img&&r.img.close)r.img.close()}
   const mid=Math.round((uu[lo]+uu[Math.min(hi,n-1)])/2-travel);
   for(let k=0;k<=N&&flying<8;k++){
@@ -311,7 +333,7 @@ function wantFrames(travel){
 
 // ---------- the one clock ----------
 let S=scrollY,Sv=0,trav=0,travV=0,raf=0,then=0,lastTop=0,lastX=0,camVx=0,camVy=0,lastNow=-1,fresh=true;
-const travelFor=s=>s<=hold?feed*(hold?s/hold:1):feed+slope*(s-hold);
+const travelFor=s=>{if(s<=hold)return feed*(hold?s/hold:1);const p=clamp((s-hold)/(endS-hold),0,1),e=Math.max(0,p-.8);return feed+slope*(p-e*e*2.5)/.9};
 function tick(now){
   raf=0;const dt=then?clamp((now-then)/1000,.001,.05):1/60;then=now;
   const goal=clamp(scrollY,0,maxS);
@@ -332,8 +354,7 @@ function tick(now){
     canEl.style.transform='translate3d(0,'+(-top)+'px,0)';
     hint.style.opacity=clamp(1-S/(vh*.12),0,1);document.body.classList.toggle('atstart',S<vh*.14);
     if(window.__can)window.__can.show(top<vh);
-    const p=clamp((vh*.98-(contactTop-top))/(vh*.6),0,1);
-    contact.style.transform=p>=1?'none':'perspective(1400px) rotateX('+((1-sm(p))*(reduce?0:30)).toFixed(2)+'deg)';
+    document.body.classList.toggle('onfilm',contactTop-top<vh*.45); // the nav drops its pale bar over the dark film
     dispatchEvent(new Event('pagemove'));
   }
   if(window.__can)window.__can.pay(trav*ASPECT*hw[0]*2);
@@ -375,7 +396,7 @@ function relayout(force){
   lw=w;lh=h;layout();lp=page.offsetHeight;fresh=true;wake();
 }
 const later=()=>{clearTimeout(timer);timer=setTimeout(relayout,120)};
-initGL();
+document.body.classList.toggle('nofilm',!initGL());
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null});
 canvas.addEventListener('webglcontextrestored',()=>{if(initGL()){resizeGL();wake()}});
 relayout(true);
