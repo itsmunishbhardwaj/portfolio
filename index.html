@@ -153,9 +153,16 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
 .cs dl{margin:16px 0 0}
 .cs dt{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#86868b;font-weight:600;margin-top:14px}
 .cs dd{margin:4px 0 0;color:#3d382f;font-size:15px;line-height:1.5}
-.cs .ev{margin-top:auto;padding-top:16px;font-size:13.5px;color:var(--mut)}
+.cs .ev{margin-top:12px;padding-top:0;font-size:13.5px;color:var(--mut)}
 .cs .ev a{color:var(--cl2)}
 .cs .case.wide{grid-column:1/-1}
+/* FDE asks + Tuesday test */
+.asks{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 10px}
+.asks div{background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:16px;padding:20px}
+.asks b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--cl2);margin-bottom:8px}
+.asks p{margin:0;font-size:15px;line-height:1.45;color:#3d382f}
+.cs .tt{margin:auto 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px;line-height:1.45;color:#3d382f}
+.cs .tt b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#86868b;font-weight:600;margin-bottom:4px}
 /* venn */
 .venn{position:relative;height:520px;margin:30px auto 0;max-width:980px}
 .vc{position:absolute;top:0;width:600px;height:520px;border-radius:50%}
@@ -170,7 +177,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px;display:flex;justify-
 .vt.m{left:50%;transform:translateX(-50%);width:200px;top:92px;text-align:center}
 .vt.m li{font-size:13.5px}
 @media(max-width:960px){
- .dom,.cs{grid-template-columns:1fr}
+ .dom,.cs,.asks{grid-template-columns:1fr}
  .venn{height:auto;display:flex;flex-direction:column;gap:0}
  .vc{display:none}
  .vt{position:static;top:auto;width:auto;transform:none!important;padding:22px;border-radius:26px;border:1.5px solid}
@@ -316,7 +323,7 @@ body.scrolled header.top::before{opacity:1}
 <div class="wrap">
 <section id="cases" style="padding-top:60px">
  <span class="kick rv">Case studies</span><h2 class="rv">Problems I've solved. <em>And how I know.</em></h2>
- <p class="sub rv">Real work, told plainly. I only use numbers I can back up, and customer detail stays general.</p>
+ <p class="sub rv">Real work, told plainly. I only use numbers I can back up, and customer detail stays general. Each case ends with the same question: will someone still use this on an ordinary Tuesday, when I'm not in the room?</p>
  <div class="dom rv soft">
   <div><b>Agents that act</b>Becoming's coach agent works through tools over a person's goals and logs, and everything it does goes through a per-user API.</div>
   <div><b>Testing AI work</b>Some steps always give the same answer and some don't. I test each kind differently, and I measure the ones that need judgment.</div>
@@ -329,37 +336,58 @@ body.scrolled header.top::before{opacity:1}
    <dl><dt>The problem</dt><dd>Yaadein helps you ask someone you love better questions, each one written from their last answer. Early testers stopped after one or two of its four questions, and "it feels good" is not a measurement.</dd>
    <dt>What I did</dt><dd>Built how we measure it: 11 KPIs, 50 golden examples scored on 7 checks, with two evaluators scoring blind. Built the testing app behind 61 two-person conversations with 39 people. Ran 12 redesign rounds, cutting the steps to start from 6 to 3 and adding voice answers and an English or Hindi choice. Said no, twice, to new features nobody had asked for in testing. Directed the demo video.</dd>
    <dt>The result</dt><dd>30 of 41 sessions (73%) reached all four questions. In 21 of 27 conversations with full surveys, people said they shared something new, and two blind evaluators who listened to every recording called it the same way in all 27.</dd></dl>
+   <p class="tt"><b>Tuesday test</b>The scoring is fixed: 50 golden examples, seven checks, two blind evaluators. A question does not get to pass on how the room felt.</p>
    <p class="ev">Public: <a href="https://story.yaadeinmemories.com" target="_blank" rel="noopener">the full case study</a>. Team of four, 100xEngineers capstone, October 2026.</p></div>
   <div class="case rv soft"><span class="tag">TD Bank</span><h3>The connector that was the last hurdle to a contract</h3>
    <dl><dt>The problem</dt><dd>One Delta Lake data connector had to work on the bank's own data before they would sign. Loads kept failing on nested columns.</dd>
    <dt>What I did</dt><dd>I worked on this with a teammate. I helped develop the connector and I tested it. I worked with the bank's engineers from the first prototype, including a 10 GB run live on a call with them. When loads failed on nested columns, we built a workaround through the Databricks SQL warehouse instead of asking the bank to reshape its data. It became a product fix.</dd>
    <dt>The result</dt><dd>It cleared the last hurdle to a multi-year contract.</dd></dl>
+   <p class="tt"><b>Tuesday test</b>The loads run in the bank's own environment, and the workaround became a product fix, so it ships with the product instead of being reapplied by hand.</p>
    <p class="ev">Customer work, so no screenshots or deal details.</p></div>
   <div class="case rv soft"><span class="tag">Banking clients</span><h3>Rebuild the customer's world before you fix anything</h3>
    <dl><dt>The problem</dt><dd>Banks reported issues we could not reproduce in our own lab, because their sign-in, data and locked-down networks look nothing like ours.</dd>
    <dt>What I did</dt><dd>Built a copy of one bank's deployment, including its identity setup, and kept it running for 15 months. I reproduced each issue there and tested the fix there first. I used the same approach for other banks.</dd>
    <dt>The result</dt><dd>Problems were reproduced and fixed on our side before the customer saw a change.</dd></dl>
+   <p class="tt"><b>Tuesday test</b>It has stayed up for 15 months, so an issue gets reproduced against a real bank setup instead of guessed at.</p>
    <p class="ev">Customer work, so no screenshots.</p></div>
   <div class="case rv soft"><span class="tag">H2O.ai</span><h3>Map before you automate</h3>
    <dl><dt>The problem</dt><dd>AI products are hard to test. Some steps always give the same answer, some depend on model judgment, and some need a person.</dd>
    <dt>What I did</dt><dd>Sorted every step into those three kinds: hard pass or fail checks, evaluation sets for the model's judgment, and human-owned steps. Then built a release gate of about 1,600 tests across every app, data connector and bank sign-in method.</dd>
    <dt>The result</dt><dd>No release reaches a customer without passing the gate.</dd></dl>
+   <p class="tt"><b>Tuesday test</b>The gate runs on every pull request, whether I'm there or not.</p>
    <p class="ev">Internal tooling, so no public link.</p></div>
   <div class="case rv soft" id="becoming"><span class="tag">Personal project</span><h3>Becoming: an app about who you're becoming</h3>
    <dl><dt>The problem</dt><dd>Calendars, habit trackers and to-do apps track time and tasks. None of them ask whether your days are making you who you meant to be.</dd>
    <dt>What I did</dt><dd>Built a life planner organised by purpose, not time: a year-as-history view that zooms to month, week and day, a goal ladder from vision down to daily levers, a plan-versus-actual day, a weekly review, and a log of evidence for and against the person you're building. Carter, a coach agent, works through tools over your goals and logs, with Telegram and in-app chat, and Google Calendar syncs both ways. Every user's data is locked to them in the database.</dd>
    <dt>The result</dt><dd>It works and I use it myself. It has no other users yet, so I am not claiming usage. Goal lifecycle, habits and AI weekly review are planned, not built.</dd></dl>
+   <p class="tt"><b>Tuesday test</b>It works and I use it myself. Nobody else uses it yet, so that is the whole of the proof.</p>
    <p class="ev">Public: <a href="https://becoming-virid.vercel.app" target="_blank" rel="noopener">the live app</a> and <a href="https://github.com/itsmunishbhardwaj/becoming" target="_blank" rel="noopener">the code</a>.</p></div>
   <div class="case rv soft"><span class="tag">Security and compliance</span><h3>Earning security trust at banks and in government</h3>
    <dl><dt>The problem</dt><dd>Banks and federal customers will not run software in their own environments unless it meets their security standards.</dd>
    <dt>What I did</dt><dd>Built deployments to banks' security standards, with no stored passwords and a sealed private cluster. Kept FedRAMP environments release-ready. A connector passed Snowflake's security review the first time.</dd>
    <dt>The result</dt><dd>FedRAMP readiness was essential to a US federal deal. The Snowflake review took 2 to 3 months instead of 5.</dd></dl>
+   <p class="tt"><b>Tuesday test</b>No stored passwords and a sealed private cluster, so nothing depends on someone remembering a secret.</p>
    <p class="ev">Customer and security detail stays private.</p></div>
   <div class="case rv wide"><span class="tag">Production support</span><h3>Make the same fix take minutes, not hours</h3>
    <dl><dt>The problem</dt><dd>The same production problems kept coming back, and the fix lived in one person's head.</dd>
    <dt>What I did</dt><dd>Recovered a full outage of 33 services and resolved 24 production incidents. Wrote runbooks and a debugging guide of over 800 lines, and turned our secure sign-in setup into a Claude skill the team now uses as its reference.</dd>
    <dt>The result</dt><dd>Repeat fixes went from hours to minutes.</dd></dl>
+   <p class="tt"><b>Tuesday test</b>The fix is written down: runbooks, a debugging guide of over 800 lines, and a Claude skill the team uses as its reference.</p>
    <p class="ev">Internal documents, so no public link.</p></div>
+ </div>
+</section>
+
+<section id="role">
+ <span class="kick rv">The role</span>
+ <h2 class="rv">What the job asks for. <em>Where I've done it.</em></h2>
+ <p class="sub rv">Forward-deployed work breaks into six parts, from finding the problem to getting the fix back into the product. One piece of evidence for each.</p>
+ <div class="asks rv">
+  <div><b>Find the real problem</b><p>The ask on TD was a data connector. The real problem was that the bank was not going to reshape its data for us. I reproduced the failing loads with their engineers and helped find a JDBC route that read Delta Lake as it was.</p></div>
+  <div><b>Agree what to build, and when</b><p>Dates were agreed with the field team and the customer, then kept: a custom build landed before a bank's annual keynote, contracted features were validated before each contractual deadline, and TD went live on the agreed date. Every commitment landed on time.</p></div>
+  <div><b>Build inside their systems</b><p>Releases were certified in a copy of each bank's own environment: TD's Azure AKS cluster and Databricks workspace, CBA, and other banks. No stored credentials, a sealed private cluster, FedRAMP environments kept release-ready.</p></div>
+  <div><b>Get it into daily use</b><p>On TD I helped take the data route from workaround to production: every connector build tested, then the go-live escalation on 22 August 2025 when loads stalled at 8,000 rows, through to the bank live on 28 August 2025.</p></div>
+  <div><b>Help people adopt it</b><p>Wrote the pages the bank's engineers actually used (ADLS workflow, Databricks Workload Identity, Delta Lake), cut a three-minute demo video for client demo day, ran demo days at another bank's innovation event and onboarded new automation engineers.</p></div>
+  <div><b>Feed it back to the product team</b><p>Reported 10 connector-service bugs to the owning team, and the TD workaround went back as a product fix. A map of what to check deterministically, what to score and what a person must sign off became the 1,600-test gate before every release.</p></div>
  </div>
 </section>
 
